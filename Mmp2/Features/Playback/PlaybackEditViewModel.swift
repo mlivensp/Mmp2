@@ -112,6 +112,8 @@ final class PlaybackEditViewModel {
         
         let timesToPlayResult = validateTimesToPlay(storedTimesToPlayString)
         applyTimesToPlayValidationResult(timesToPlayResult)
+        
+        // TODO: shouldn't subrecords be validated too?
     }
     
     var isValid: Bool {

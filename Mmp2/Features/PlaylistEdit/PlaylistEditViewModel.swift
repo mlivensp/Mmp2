@@ -196,7 +196,7 @@ extension PlaylistEditView {
         
         // MARK: Save
         
-        fileprivate func updatePlaylistItems() {
+        func updatePlaylistItems() throws {
             // remove playlistItems that have been deleted
             for playlistItem in playlist.playlistItems {
                 let index = playlistItems.firstIndex(where: { $0.id == playlistItem.persistentModelID })
@@ -218,6 +218,7 @@ extension PlaylistEditView {
             for playlistItemVM in sortedPlaylistItemVMs {
                 playlistItemVM.playlistItem.playOrder = sortOrder
                 sortOrder += 1
+                try playlistItemVM.apply(to: playlistItemVM.playlistItem, context: context)
             }
         }
         
@@ -231,7 +232,7 @@ extension PlaylistEditView {
             playlist.timesToPlay = timesToRepeat
             playlist.notes = notes.isEmpty ? nil : notes
             
-            updatePlaylistItems()
+            try updatePlaylistItems()
             
             try context.save()
             return true

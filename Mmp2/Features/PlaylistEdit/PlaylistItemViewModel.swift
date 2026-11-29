@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import os
 import SwiftData
 
 @Observable
@@ -19,6 +20,7 @@ final class PlaylistItemViewModel: Identifiable {
     var sortOrder: Int
     var isNew: Bool
     var useCustomPlayback: Bool
+    var customPlayback: Playback
     var customPlaybackVM: PlaybackEditViewModel
     var itemPlaybackVM: PlaybackEditViewModel
 
@@ -27,6 +29,7 @@ final class PlaylistItemViewModel: Identifiable {
     var secondsToDelayError: String?
 
     init(playlistItem: PlaylistItem, context: ModelContext, isNew: Bool = false) throws {
+        Log.playback.info("Creating PlaylistItemViewModel for \(playlistItem.id.logValue, privacy: .public)")
         self.playlistItem = playlistItem
         self.context = context
         self.sortOrder = playlistItem.playOrder
@@ -54,10 +57,13 @@ final class PlaylistItemViewModel: Identifiable {
         
         if let customPlayback = playlistItem.playback {
             useCustomPlayback = true
+            self.customPlayback = customPlayback
             customPlaybackVM = PlaybackEditViewModel(playback: customPlayback, bpm: bpm, context: context)
         } else {
             useCustomPlayback = false
-            customPlaybackVM = PlaybackEditViewModel(playback: Playback.makeDraft(), bpm: bpm, context: context)
+            let customPlayback = Playback.makeDraft()
+            self.customPlayback = customPlayback
+            customPlaybackVM = PlaybackEditViewModel(playback: customPlayback, bpm: bpm, context: context)
         }
     }
     
@@ -116,7 +122,63 @@ final class PlaylistItemViewModel: Identifiable {
         }
     }
     
-    func apply() {
+    func validate() {
+        let secondsToDelayResult = validateSecondsToDelay(storedSecondsToDelayString)
+        applySecondsToDelayValidationResult(secondsToDelayResult)
+    }
+    
+    var isValid: Bool {
+        secondsToDelayError == nil 
+    }
+    
+    func apply(to playlistItem: PlaylistItem, context: ModelContext) throws {
+        validate()
         
+        guard isValid else {
+            throw AppError.attemptToSaveInvalidState("PlaybackConstant")
+        }
+        
+        playlistItem.secondsToDelayOverride = secondsToDelay
+        
+        if useCustomPlayback {
+            try customPlaybackVM.apply(to: customPlayback, context: context)
+            playlistItem.playback = customPlayback
+        } else {
+            if let playback = playlistItem.playback {
+                context.delete(playback)
+                playlistItem.playback = nil
+            }
+        }
+    }
+    
+    func cancel() throws {
+        if let secondsToDelay = playlistItem.secondsToDelayOverride {
+            self.storedSecondsToDelayString = String(secondsToDelay)
+        } else {
+            self.storedSecondsToDelayString = ""
+        }
+        
+        let itemPlayback: Playback
+        
+        if let source = playlistItem.source {
+            itemPlayback = source.playback
+        } else if let clip = playlistItem.clip {
+            itemPlayback = clip.playback
+        } else {
+            throw AppError.invalidState
+        }
+        
+        itemPlaybackVM = PlaybackEditViewModel(playback: itemPlayback, bpm: bpm, context: context)
+        
+        if let customPlayback = playlistItem.playback {
+            useCustomPlayback = true
+            self.customPlayback = customPlayback
+            customPlaybackVM = PlaybackEditViewModel(playback: customPlayback, bpm: bpm, context: context)
+        } else {
+            useCustomPlayback = false
+            let customPlayback = Playback.makeDraft()
+            self.customPlayback = customPlayback
+            customPlaybackVM = PlaybackEditViewModel(playback: customPlayback, bpm: bpm, context: context)
+        }
     }
 }

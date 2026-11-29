@@ -222,6 +222,13 @@ private extension PlaylistEditForm {
             }
             
             Button {
+                editingPlaylistItem = selectedPlaylistItem
+            } label: {
+                Image(systemName: "pencil")
+            }
+           .disabled(selectedPlaylistItem == nil)
+
+            Button {
                 guard let row = selectedPlaylistItem else {
                     return
                 }
@@ -265,13 +272,6 @@ private extension PlaylistEditForm {
                 selectedPlaylistItem == nil
                 || selectedPlaylistItem?.playlistItem == vm.playlistItems.last?.playlistItem
             )
-            
-            Button {
-                editingPlaylistItem = selectedPlaylistItem
-            } label: {
-                Image(systemName: "pencil")
-            }
-           .disabled(selectedPlaylistItem == nil)
             
             Spacer()
         }
