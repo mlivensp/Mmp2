@@ -5,7 +5,7 @@
 //  Created by Michael Livenspargar on 9/13/26.
 //
 
-import OSLog
+import os
 import SwiftUI
 
 struct SourcesView: View {

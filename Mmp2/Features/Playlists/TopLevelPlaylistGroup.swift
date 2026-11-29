@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import OSLog
+import os
 import SwiftData
 
 struct TopLevelPlaylistGroup: Identifiable {
@@ -22,10 +22,6 @@ struct TopLevelPlaylistGroup: Identifiable {
         playlistGroup.persistentModelID
     }
     
-    var sortOrder: String {
-        playlistGroup.name_normalized
-    }
-    
     var isExpanded: Bool {
         get { playlistGroup.isExpanded }
         set {
@@ -34,7 +30,7 @@ struct TopLevelPlaylistGroup: Identifiable {
                 do {
                     try playlistGroup.modelContext?.save()
                 } catch {
-                    Logger.data.error("TopLevelPlaylistGroup.isExpanded.set - \(error.localizedDescription)")
+                    Log.persistence.error("TopLevelPlaylistGroup.isExpanded.set - \(error.localizedDescription)")
                 }
             }
         }

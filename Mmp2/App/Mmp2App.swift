@@ -5,7 +5,6 @@
 //  Created by Michael Livenspargar on 9/13/26.
 //
 
-import OSLog
 import SwiftUI
 import SwiftData
 internal import UniformTypeIdentifiers
@@ -158,7 +157,7 @@ struct MyCommands: Commands {
                 appRootManager.showImportCatalog = true
             }
             Button("Export Catalog...") {
-                
+                // TODO: export catalog
             }
         }
         

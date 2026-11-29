@@ -5,9 +5,9 @@
 //  Created by Michael Livenspargar on 11/1/26.
 //
 
-import OSLog
 import SwiftData
 import SwiftUI
+import os
 
 struct RootView: View {
     let appRootManager: AppRootManager
@@ -125,13 +125,13 @@ private struct HomeDetailStack<Content: View>: View {
     private func logDestination(_ route: DetailRoute) {
         switch route {
         case .collectionEdit:
-            Logger.navigation.info("destination - collectionEdit")
+            Log.ui.notice("destination - collectionEdit")
         case .sourceEdit:
-            Logger.navigation.info("destination - sourceEdit")
+            Log.ui.notice("destination - sourceEdit")
         case .clipEdit:
-            Logger.navigation.info("destination - clipEdit")
+            Log.ui.notice("destination - clipEdit")
         case .playlistEdit:
-            Logger.navigation.info("destination - playlistEdit")
+            Log.ui.notice("destination - playlistEdit")
         }
     }
 }

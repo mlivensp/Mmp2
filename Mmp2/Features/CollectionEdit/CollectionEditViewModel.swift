@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import OSLog
+import os
 import SwiftData
 
 extension CollectionEditView {
@@ -104,7 +104,7 @@ extension CollectionEditView {
                 let existingCollections = try repo.fetchAll()
                 return validateNameUniqueness(nameValue, collection: mediaCollection, existingCollections: existingCollections)
             } catch {
-                Logger.data.error("MediaColledtionRepository.fetchAll \(error.localizedDescription)")
+                Log.persistence.error("MediaColledtionRepository.fetchAll \(error.localizedDescription)")
                 return .failure("An error occured validating the name.")
             }
         }

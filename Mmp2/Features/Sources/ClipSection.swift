@@ -5,7 +5,7 @@
 //  Created by Michael Livenspargar on 10/13/26.
 //
 
-import OSLog
+import os
 import SwiftUI
 
 struct ClipSection: View {
@@ -38,7 +38,7 @@ struct ClipSection: View {
     
     func dumpClips(_ clips: [Clip]) {
         for clip in clips {
-            Logger.data.info("\(clip.primitiveName) \(clip.startSeconds) \(clip.endSeconds)")
+            Log.persistence.info("\(clip.primitiveName) \(clip.startSeconds) \(clip.endSeconds)")
         }
     }
 }

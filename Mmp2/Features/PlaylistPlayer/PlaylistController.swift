@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import OSLog
+import os
 import SwiftData
 
 @MainActor @Observable
@@ -74,7 +74,7 @@ final class PlaylistController {
             loadedInPass = true
             current = item.playableItem
         } catch {
-            Logger.ui.error("Skipping item: \(error.localizedDescription)")
+            Log.ui.error("Skipping item: \(error.localizedDescription)")
             return advance(onFinished: onFinished)
         }
         

@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import OSLog
 import SwiftUI
+import os
 
 enum DetailRoute: Hashable {
     case collectionEdit(MediaCollection)
@@ -67,31 +67,31 @@ final class AppRootManager {
     var detailPath = NavigationPath()
     
     private func resetDetailPath() {
-        Logger.navigation.info("resetDetailPath")
+        Log.ui.notice("resetDetailPath")
         detailPath = NavigationPath()
     }
     
     /// Called when the user picks a different collection: show its sources.
     func selectCollection(_ collection: MediaCollection?) {
-        Logger.navigation.info("selectCollection - \(collection?.primitiveName ?? "<nil>")")
+        Log.ui.notice("selectCollection - \(collection?.primitiveName ?? "<nil>")")
         selectedMediaCollection = collection
         resetDetailPath()
     }
     
     func editCollection(_ collection: MediaCollection) {
-        Logger.navigation.info("editCollection - \(collection.primitiveName)")
+        Log.ui.notice("editCollection - \(collection.primitiveName)")
 //        selectedMediaCollection = collection
         resetDetailPath()
         detailPath.append(DetailRoute.collectionEdit(collection))
     }
     
     func editSource(_ source: Source, in collection: MediaCollection) {
-        Logger.navigation.info("editSource - \(source.primitiveName)")
+        Log.ui.notice("editSource - \(source.primitiveName)")
         detailPath.append(DetailRoute.sourceEdit(source, collection))
     }
     
     func editClip(_ clip: Clip, of source: Source) {
-        Logger.navigation.info("editClip - \(clip.primitiveName)")
+        Log.ui.notice("editClip - \(clip.primitiveName)")
         detailPath.append(DetailRoute.clipEdit(clip, source))
     }
     

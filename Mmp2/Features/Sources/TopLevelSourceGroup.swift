@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import OSLog
+import os
 import SwiftData
 
 final class TopLevelSourceGroup: Identifiable {
@@ -34,7 +34,7 @@ final class TopLevelSourceGroup: Identifiable {
                 do {
                     try sourceGroup.modelContext?.save()
                 } catch {
-                    Logger.data.error("TopLevelSourceGroup.isExpanded.set - \(error.localizedDescription)")
+                    Log.persistence.error("TopLevelSourceGroup.isExpanded.set - \(error.localizedDescription)")
                 }
             }
         }

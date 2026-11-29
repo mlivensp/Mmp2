@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import OSLog
+import os
 import SwiftData
 
 extension PlaylistEditView {
@@ -107,7 +107,7 @@ extension PlaylistEditView {
             do {
                 existingPlaylists = try repo.fetchAll()
             } catch {
-                Logger.data.error("PlaylistRepository.fetchAll \(error.localizedDescription)")
+                Log.persistence.error("PlaylistRepository.fetchAll \(error.localizedDescription)")
                 return .failure("An error occured validating the name.")
             }
             

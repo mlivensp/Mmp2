@@ -43,12 +43,24 @@ struct PlaylistsList: View {
         
         items += ungrouped.map { .playlist($0) }
         
-        return items.sorted { $0.sortOrder < $1.sortOrder }
+        return items.sorted {
+            if $0.sortLevel1 == $1.sortLevel1 {
+                return $0.sortLevel2 < $1.sortLevel2
+            }
+            
+            return $0.sortLevel1 < $1.sortLevel1
+        }
     }
     
     private func topLevelPlaylists(_ groupItemss: [PlaylistGroupItem]) -> [TopLevelPlaylist] {
         groupItemss.map { TopLevelPlaylist(playlist: $0.playlist) }
-            .sorted(by: { $0.sortOrder  < $1.sortOrder })
+            .sorted(by: {
+                if $0.playlist.name_normalized == $1.playlist.name_normalized {
+                    return $0.playlist.primitiveName < $1.playlist.primitiveName
+                }
+            
+                return $0.playlist.name_normalized < $1.playlist.name_normalized
+            })
     }
     
     var body: some View {

@@ -6,9 +6,7 @@
 //
 
 import Foundation
-import OSLog
-
-import OSLog
+import os
 
 enum Log {
     private static let subsystem =

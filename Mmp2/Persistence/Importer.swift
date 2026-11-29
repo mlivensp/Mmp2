@@ -6,9 +6,8 @@
 //
 
 import Foundation
-import OSLog
+import os
 import SwiftData
-//import SwiftUI
 
 @dynamicMemberLookup
 struct JSON: RandomAccessCollection {
@@ -325,7 +324,7 @@ struct Importer {
         } else if !(playbackJson.playbackSequence.jsonValue is NSNull) {
             sequences = importSequences(playbackJson.playbackSequence)
         } else {
-            Logger.data.warning("missing Playback data")
+            Log.persistence.warning("missing Playback data")
         }
         
         let playback = Playback(timesToPlay: timesToPlay)

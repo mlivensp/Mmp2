@@ -5,7 +5,7 @@
 //  Created by Michael Livenspargar on 11/17/26.
 //
 
-import OSLog
+import os
 import SwiftData
 import SwiftUI
 
@@ -96,7 +96,7 @@ struct RecentsView: View {
             // TODO: make number of recents configurable
             return Array(recents.prefix(25))
         } catch {
-            Logger.data.error("Fetching LastPlayed: \(error.localizedDescription)")
+            Log.persistence.error("Fetching LastPlayed: \(error.localizedDescription)")
             return []
         }
     }

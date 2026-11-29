@@ -20,10 +20,17 @@ enum TopLevelPlaylistItem: Identifiable, Hashable {
 }
 
 extension TopLevelPlaylistItem {
-    var sortOrder: String {
+    var sortLevel1: String {
         switch self {
-        case .group(let g): return g.sortOrder
-        case .playlist(let p): return p.sortOrder
+        case .group(let g): return g.playlistGroup.name_normalized
+        case .playlist(let p): return p.playlist.name_normalized
+        }
+    }
+    
+    var sortLevel2: String {
+        switch self {
+        case .group(let g): return g.playlistGroup.primitiveName
+        case .playlist(let p): return p.playlist.primitiveName
         }
     }
 }

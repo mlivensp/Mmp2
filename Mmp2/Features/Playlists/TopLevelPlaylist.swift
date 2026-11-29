@@ -19,9 +19,9 @@ struct TopLevelPlaylist: Identifiable {
         playlist.persistentModelID
     }
     
-    var sortOrder: String {
-        playlist.name_normalized
-    }
+//    var sortOrder: String {
+//        playlist.name_normalized
+//    }
 }
 
 extension TopLevelPlaylist: Equatable {

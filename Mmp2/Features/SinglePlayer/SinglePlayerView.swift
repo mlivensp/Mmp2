@@ -6,7 +6,7 @@
 //
 
 import SwiftUI
-import OSLog
+import os
 import SwiftData
 
 struct SinglePlayerView: View {
@@ -171,7 +171,7 @@ struct SinglePlayerView: View {
             try controller.load(item)
             controller.start { exit() }
         } catch {
-            Logger.ui.error("Failed to load playableItem: \(error.localizedDescription)")
+            Log.ui.error("Failed to load playableItem: \(error.localizedDescription)")
         }
     }
 
