@@ -11,8 +11,9 @@ internal import UniformTypeIdentifiers
 import os
 
 @main
+@MainActor
 struct Mmp2App: App {
-    var sharedModelContainer: ModelContainer = {
+    private static let modelContainer: ModelContainer = {
         let schema = SchemaV1.schema
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
         
@@ -23,7 +24,7 @@ struct Mmp2App: App {
         }
     }()
     
-    @State private var context: ModelContext
+    private var modelContext: ModelContext { Self.modelContainer.mainContext }
     @State private var appRootManager = AppRootManager.shared
     @Environment(\.scenePhase) var scenePhase
     
@@ -34,13 +35,12 @@ struct Mmp2App: App {
     
     init() {
         NSWindow.allowsAutomaticWindowTabbing = false
-        context = sharedModelContainer.mainContext
     }
     
     var body: some Scene {
         WindowGroup {
-            RootView(appRootManager: appRootManager, modelContext: sharedModelContainer.mainContext)
-                .preferredColorScheme(AppTheme.getColorScheme(context: sharedModelContainer.mainContext))
+            RootView(appRootManager: appRootManager, modelContext: modelContext)
+                .preferredColorScheme(AppTheme.getColorScheme(context: modelContext))
                 .fileImporter(
                     isPresented: $appRootManager.showImportCatalog,
                     allowedContentTypes: [.json],
@@ -50,7 +50,7 @@ struct Mmp2App: App {
                             guard let url = url.first else { return }
                             do {
                                 let importer = Importer()
-                                try importer.importFromURL(url, modelContext: sharedModelContainer.mainContext)
+                                try importer.importFromURL(url, modelContext: modelContext)
                             } catch {
                                 // TODO: notify user
                                 let _ = print(error.localizedDescription)
@@ -110,10 +110,10 @@ struct Mmp2App: App {
                                     }
                             }
         }
-        .modelContainer(sharedModelContainer)
+        .modelContainer(Self.modelContainer)
         .environment(appRootManager)
         .commands {
-            MyCommands(appRootManager: appRootManager)
+            MyCommands(appRootManager: appRootManager, context: modelContext)
         }
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 500, height: 500)
@@ -123,12 +123,12 @@ struct Mmp2App: App {
         let fetchDescriptor = FetchDescriptor<Source>(predicate: #Predicate { source in
             source.pathIsValid == false
         })
-        let sources = try sharedModelContainer.mainContext.fetch(fetchDescriptor)
+        let sources = try modelContext.fetch(fetchDescriptor)
         guard !sources.isEmpty else { return }
         
         isWorking = true
         progress = 0
-        let locator = SourceLocatorActor(modelContainer: sharedModelContainer)
+        let locator = SourceLocatorActor(modelContainer: Self.modelContainer)
         
         repairTask = Task {
             do {
@@ -166,9 +166,8 @@ struct Mmp2App: App {
 }
 
 struct MyCommands: Commands {
-    @Environment(\.modelContext) var context
-    
     let appRootManager: AppRootManager
+    let context: ModelContext
     
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
