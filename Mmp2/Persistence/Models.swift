@@ -237,6 +237,16 @@ import SwiftData
     }
 }
 
+@Model public class Settings {
+    var startupLocation: String
+    var theme: String
+    
+    init(startupLocation: String, theme: String) {
+        self.startupLocation = startupLocation
+        self.theme = theme
+    }
+}
+
 @Model public class Source {
     var primitiveName: String
     var name_normalized: String = ""

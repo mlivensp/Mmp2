@@ -109,6 +109,13 @@ struct JSON: RandomAccessCollection {
 }
 
 struct Importer {
+    fileprivate func importSettings(in modelContext: ModelContext, _ settingsJson: JSON) {
+        let startupLocation = settingsJson.startupPage.string
+        let themeInt = settingsJson.theme.int
+        let theme = themeInt == 0 ? "system" : themeInt == 1 ? "light" : "dark"
+        let settings = Settings(startupLocation: startupLocation, theme: theme)
+        modelContext.insert(settings)
+    }
     fileprivate func importCollections(in modelContext: ModelContext, _ collections: JSON) -> ([Int: Source], [Int: Clip]) {
         var sourceMap: [Int: Source] = [:]
         var clipMap: [Int: Clip] = [:]
@@ -383,7 +390,7 @@ struct Importer {
             let durationString = playlistJson.duration.string
             let duration = (try? TimeFormatter.shared.seconds(from: durationString)) ?? 0
             
-            let timesToPlay = playlistJson.repeat.optionalInt
+            let timesToPlay = playlistJson.timesToPlay.optionalInt
             let notes = playlistJson.notes.optionalString
             
             let playlist = Playlist(
@@ -468,6 +475,7 @@ struct Importer {
         guard let json = try? JSON(string: data) else { return }
         
         purgeData(modelContext)
+        importSettings(in: modelContext, json.settings)
         let collectionsJson = json.collections
         let (sourceMap, clipMap) = importCollections(in: modelContext, collectionsJson)
         let playlistGroupsJson = json.playlistGroups
@@ -478,7 +486,6 @@ struct Importer {
         
         // TODO: AppSettings
         // TODO: Backups
-        // TODO: Playlists
         // TODO: Version
         //        appRootManager.currentRoot = .home
         try modelContext.save()

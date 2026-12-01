@@ -8,6 +8,7 @@
 import SwiftUI
 import SwiftData
 internal import UniformTypeIdentifiers
+import os
 
 @main
 struct Mmp2App: App {
@@ -22,21 +23,24 @@ struct Mmp2App: App {
         }
     }()
     
+    @State private var context: ModelContext
     @State private var appRootManager = AppRootManager.shared
     @Environment(\.scenePhase) var scenePhase
     
     @State private var isWorking: Bool = false
     @State private var progress: Double = 0
     @State private var repairTask: Task<Void, Never>? = nil
-
+    
     
     init() {
         NSWindow.allowsAutomaticWindowTabbing = false
+        context = sharedModelContainer.mainContext
     }
     
     var body: some Scene {
         WindowGroup {
             RootView(appRootManager: appRootManager, modelContext: sharedModelContainer.mainContext)
+                .preferredColorScheme(AppTheme.getColorScheme(context: sharedModelContainer.mainContext))
                 .fileImporter(
                     isPresented: $appRootManager.showImportCatalog,
                     allowedContentTypes: [.json],
@@ -92,6 +96,19 @@ struct Mmp2App: App {
                                 .padding()
                             }
                         }
+                        .fileExporter(
+                            isPresented: $appRootManager.showExportCatalog,
+                            document: appRootManager.exportDocument,
+                            contentType: .json,
+                            defaultFilename: "MmpData") {
+                                result in
+                                    switch result {
+                                    case .success(let url):
+                                        print("File saved to \(url)")
+                                    case .failure(let error):
+                                        print("Failed to save file: \(error.localizedDescription)")
+                                    }
+                            }
         }
         .modelContainer(sharedModelContainer)
         .environment(appRootManager)
@@ -149,6 +166,8 @@ struct Mmp2App: App {
 }
 
 struct MyCommands: Commands {
+    @Environment(\.modelContext) var context
+    
     let appRootManager: AppRootManager
     
     var body: some Commands {
@@ -157,7 +176,7 @@ struct MyCommands: Commands {
                 appRootManager.showImportCatalog = true
             }
             Button("Export Catalog...") {
-                // TODO: export catalog
+                exportJson()
             }
         }
         
@@ -182,5 +201,16 @@ struct MyCommands: Commands {
         //                print("Refresh")
         //            }
         //        }
+    }
+    
+    private func exportJson() {
+        let exporter = Exporter(context: context)
+        do {
+            let json = try exporter.export()
+            appRootManager.exportDocument = JsonDocument(content: json)
+            appRootManager.showExportCatalog = true
+        } catch {
+            Log.persistence.error("Export failed - \(error.localizedDescription)")
+        }
     }
 }

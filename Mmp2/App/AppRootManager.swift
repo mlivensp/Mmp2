@@ -40,6 +40,9 @@ final class AppRootManager {
     var showImportCatalog = false
     var showLocateSources = false
     
+    var showExportCatalog = false
+    var exportDocument: JsonDocument?
+    
     enum AppRoot {
         case splash
         case home
