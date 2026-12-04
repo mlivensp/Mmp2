@@ -8,5 +8,6 @@
 import Foundation
 
 struct VersionExchange: Codable {
-    let dbVersion: Int
+    let major: Int
+    let minor: Int
 }

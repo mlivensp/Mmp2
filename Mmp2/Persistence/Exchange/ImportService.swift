@@ -23,7 +23,7 @@ struct ImportService {
         let exchangeFile = try decoder.decode(ExchangeFile.self, from: data)
         
         importSettings(exchangeFile.settings)
-        importVersion(exchangeFile.version)
+//        importVersion(exchangeFile.version)
         let (sourceMap, clipMap) = importMediaCollections(exchangeFile.mediaCollections)
         let playlistGroupMap = importPlaylistGroups(exchangeFile.playlistGroups)
         importPlaylists(exchangeFile.playlists, playlistGroupMap: playlistGroupMap, sourceMap: sourceMap, clipMap: clipMap)
@@ -46,8 +46,9 @@ struct ImportService {
     
     // MARK: Version
     private func importVersion(_ versionExchange: VersionExchange) {
-        let version = Version.makeDraft(dbVersion: versionExchange.dbVersion)
-        context.insert(version)
+        // TODO: handle version
+//        let version = Version.makeDraft(dbVersion: versionExchange.dbVersion)
+//        context.insert(version)
     }
     
     // MARK: MediaCollections
