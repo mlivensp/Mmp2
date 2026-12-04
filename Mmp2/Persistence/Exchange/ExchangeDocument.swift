@@ -9,19 +9,18 @@ import Foundation
 import SwiftUI
 internal import UniformTypeIdentifiers
 
-struct JsonDocument: FileDocument {
+struct ExchangeDocument: FileDocument {
     static let readableContentTypes: [UTType] = [.json]
     
-    var content: String
+    var content: Data
     
-    init(content: String) {
+    init(content: Data) {
         self.content = content
     }
     
     init(configuration: ReadConfiguration) throws {
-        if let data = configuration.file.regularFileContents,
-           let json = String(data: data, encoding: .utf8) {
-            self.content = json
+        if let data = configuration.file.regularFileContents {
+            self.content = data
         } else {
             throw CocoaError(.fileReadCorruptFile)
         }
@@ -29,7 +28,7 @@ struct JsonDocument: FileDocument {
     }
     
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        let data = Data(content.utf8)
-        return FileWrapper(regularFileWithContents: data)
+//        let data = Data(content.utf8)
+        return FileWrapper(regularFileWithContents: content)
     }
 }

@@ -10,6 +10,6 @@ import SwiftData
 
 extension PersistentIdentifier {
     var logValue: String {
-        "\(self)"
+        "\(self.id)"
     }
 }

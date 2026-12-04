@@ -41,7 +41,7 @@ final class AppRootManager {
     var showLocateSources = false
     
     var showExportCatalog = false
-    var exportDocument: JsonDocument?
+    var exportDocument: ExchangeDocument?
     
     enum AppRoot {
         case splash

@@ -8,7 +8,7 @@
 import Foundation
 
 extension MediaCollection {
-    static func makeDraft(name: String = "") -> MediaCollection {
+    static func makeDraft(name: String = "", notes: String? = nil) -> MediaCollection {
         return MediaCollection(name: name)
     }
 }

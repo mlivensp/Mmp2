@@ -348,7 +348,8 @@ extension SourceEditView {
                 return existing
             }
             let next = (mediaCollection.sourceGroups.map(\.sortOrder).max() ?? 0) + 1
-            let group = SourceGroup(name: name, sortOrder: next, isExpanded: false, mediaCollection: mediaCollection)
+            let group = SourceGroup(name: name, sortOrder: next, isExpanded: false)
+            mediaCollection.sourceGroups.append(group)
             context.insert(group)
             return group
         }

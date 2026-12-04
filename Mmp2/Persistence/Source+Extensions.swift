@@ -23,7 +23,7 @@ extension Source {
         isFavorite: Bool = false,
         isExpanded: Bool = false,
         bpm: Int? = nil,
-        path: String = "",
+        path: String? = nil,
         bookmark: Data? = nil,
         duration: Double = 0,
         pathIsValid: Bool = false,

@@ -142,7 +142,7 @@ struct Importer {
             let name = group.name.string
             let sortOrder = group.sortOrder.int
             let isExpanded = group.isExpanded.bool
-            let sourceGroup = SourceGroup(name: name, sortOrder: sortOrder, isExpanded: isExpanded, mediaCollection: mediaCollection)
+            let sourceGroup = SourceGroup(name: name, sortOrder: sortOrder, isExpanded: isExpanded)
             modelContext.insert(sourceGroup)
             mediaCollection.sourceGroups.append(sourceGroup)
             sourceGroups[id] = sourceGroup
@@ -503,18 +503,38 @@ struct Importer {
 //    return formatter.string(from: date)
 //}
 //
-func timeInterval(from timeString: String) -> TimeInterval? {
-    let formatter = DateFormatter()
-    formatter.dateFormat = "HH:mm:ss.SSSSSSS"
-    formatter.timeZone = TimeZone(secondsFromGMT: 0)
-    
-    guard let date = formatter.date(from: timeString) else {
+private func timeInterval(from timeString: String) -> TimeInterval? {
+    let components = timeString.split(separator: ":")
+
+    switch components.count {
+    case 3:
+        guard
+            let hours = Double(components[0]),
+            let minutes = Double(components[1]),
+            let seconds = Double(components[2])
+        else {
+            return nil
+        }
+
+        return hours * 3600 + minutes * 60 + seconds
+
+    case 2:
+        guard
+            let minutes = Double(components[0]),
+            let seconds = Double(components[1])
+        else {
+            return nil
+        }
+
+        return minutes * 60 + seconds
+
+    case 1:
+        return Double(components[0])
+
+    default:
         return nil
     }
-    
-    return date.timeIntervalSinceReferenceDate
 }
-
 func parseTime(_ string: String) -> Date? {
     let formatter = DateFormatter()
     formatter.dateFormat = "HH:mm:ss.SSSSSSS"

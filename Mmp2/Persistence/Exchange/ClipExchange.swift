@@ -1,0 +1,23 @@
+//
+//  ClipExchange.swift
+//  Mmp2
+//
+//  Created by Michael Livenspargar on 12/1/26.
+//
+
+import Foundation
+
+struct ClipExchange: Codable {
+    let id: UUID
+    let name: String
+    let startTime: String
+    let endTime: String
+    let firstMeasure: Int?
+    let lastMeasure: Int?
+    let isFavorite: Bool
+    let bpm: Int?
+    let duration: String
+    let lastPlayed: Date?
+    let numberTimesPlayed: Int
+    let notes: String?
+}

@@ -31,6 +31,7 @@ struct Mmp2App: App {
     @State private var isWorking: Bool = false
     @State private var progress: Double = 0
     @State private var repairTask: Task<Void, Never>? = nil
+    private let useImportService = true
     
     
     init() {
@@ -45,39 +46,84 @@ struct Mmp2App: App {
                     isPresented: $appRootManager.showImportCatalog,
                     allowedContentTypes: [.json],
                     allowsMultipleSelection: false) { result in
-                        switch result {
-                        case .success(let url):
-                            guard let url = url.first else { return }
-                            do {
-                                let importer = Importer()
-                                try importer.importFromURL(url, modelContext: modelContext)
-                            } catch {
+                        if useImportService {
+                            switch result {
+                            case .success(let urls):
+                                guard let url = urls.first else { return }
+                                do {
+                                    guard url.startAccessingSecurityScopedResource() else {
+                                        throw CocoaError(.fileReadNoPermission)
+                                    }
+
+                                    defer {
+                                        url.stopAccessingSecurityScopedResource()
+                                    }
+                                    
+                                    try deleteAllData()
+                                    let data = try Data(contentsOf: url)
+                                    let importService = ImportService(context: modelContext)
+                                    try importService.importFile(from: data)
+                                } catch {
+                                    Log.persistence.warning("error importing data file: \(error.localizedDescription)")
+                                }
+                            case .failure(let error):
                                 // TODO: notify user
-                                let _ = print(error.localizedDescription)
+                                Log.persistence.warning("error importing data file: \(error.localizedDescription)")
                             }
-                        case .failure(let error):
-                            // TODO: handle error
-                            print(error.localizedDescription)
-                        }
-                    }
-                    .fileImporter(
-                        isPresented: $appRootManager.showLocateSources,
-                        allowedContentTypes: [.folder],
-                        allowsMultipleSelection: false) { result in
+//                                do {
+//                                    let url = try result.get()
+//
+//                                    let document = try ExchangeDocument(
+//                                        configuration: .init(
+//                                            file: try FileWrapper(url: url)
+//                                        )
+//                                    )
+//
+//                                    let tree = try JSONDecoder().decode(
+//                                        MediaCollectionTreeExport.self,
+//                                        from: document.content
+//                                    )
+//
+//                                    importTree(tree)
+//                                }
+//                                 catch {
+//                                     logger.error("Import failed: \(error)")
+//                                 }
+                        } else {
                             switch result {
                             case .success(let url):
                                 guard let url = url.first else { return }
                                 do {
-                                    try locateSources(using: url)
+                                    let importer = Importer()
+                                    try importer.importFromURL(url, modelContext: modelContext)
                                 } catch {
-                                    // Handle any errors here.
-                                    print("Error selecting directory: \(error.localizedDescription)")
+                                    // TODO: notify user
+                                    let _ = print(error.localizedDescription)
                                 }
                             case .failure(let error):
                                 // TODO: handle error
                                 print(error.localizedDescription)
                             }
                         }
+                    }
+                    .fileImporter(
+                        isPresented: $appRootManager.showLocateSources,
+                        allowedContentTypes: [.folder],
+                        allowsMultipleSelection: false) { result in
+                                switch result {
+                                case .success(let url):
+                                    guard let url = url.first else { return }
+                                    do {
+                                        try locateSources(using: url)
+                                    } catch {
+                                        // Handle any errors here.
+                                        print("Error selecting directory: \(error.localizedDescription)")
+                                    }
+                                case .failure(let error):
+                                    // TODO: handle error
+                                    print(error.localizedDescription)
+                                }
+                            }
                         .overlay(alignment: .bottom) {
                             if isWorking {
                                 VStack(spacing: 12) {
@@ -117,6 +163,14 @@ struct Mmp2App: App {
         }
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 500, height: 500)
+    }
+    
+    private func deleteAllData() throws {
+        try modelContext.delete(model: Version.self)
+        try modelContext.delete(model: Settings.self)
+        try modelContext.delete(model: MediaCollection.self)
+        try modelContext.delete(model: PlaylistGroup.self)
+        try modelContext.delete(model: Playlist.self)
     }
     
     private func locateSources(using folderURL: URL) throws {
@@ -205,8 +259,8 @@ struct MyCommands: Commands {
     private func exportJson() {
         let exporter = Exporter(context: context)
         do {
-            let json = try exporter.export()
-            appRootManager.exportDocument = JsonDocument(content: json)
+            let data = try exporter.export()
+            appRootManager.exportDocument = ExchangeDocument(content: data)
             appRootManager.showExportCatalog = true
         } catch {
             Log.persistence.error("Export failed - \(error.localizedDescription)")

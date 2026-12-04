@@ -8,11 +8,10 @@
 import Foundation
 
 extension SourceGroup {
-    static func makeDraft(name: String = "", sortOrder: Int = 0, isExpanded: Bool = false, mediaCollection: MediaCollection) -> SourceGroup {
+    static func makeDraft(name: String = "", sortOrder: Int = 0, isExpanded: Bool = false) -> SourceGroup {
         SourceGroup(
             name: name,
             sortOrder: sortOrder,
-            isExpanded: isExpanded,
-            mediaCollection: mediaCollection)
+            isExpanded: isExpanded)
     }
 }

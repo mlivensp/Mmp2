@@ -109,7 +109,7 @@ import SwiftData
     var name_normalized: String
     var notes: String?
 
-    @Relationship(deleteRule: .cascade, inverse: \SourceGroup.mediaCollection)
+    @Relationship(deleteRule: .cascade)
     var sourceGroups: [SourceGroup] = []
     
     @Relationship(deleteRule: .cascade, inverse: \Source.mediaCollection)
@@ -282,7 +282,7 @@ import SwiftData
         isFavorite: Bool,
         isExpanded: Bool,
         bpm: Int?,
-        path: String,
+        path: String?,
         bookmark: Data?,
         duration: Double,
         pathIsValid: Bool,
@@ -322,20 +322,19 @@ import SwiftData
     var isExpanded: Bool
     @Relationship(deleteRule: .nullify, inverse: \Source.sourceGroup)
     var sources: [Source] = []
-    var mediaCollection: MediaCollection
     
-    public init(name: String, sortOrder: Int, isExpanded: Bool = false, mediaCollection: MediaCollection) {
+    public init(name: String, sortOrder: Int, isExpanded: Bool = false) {
         self.primitiveName = name
         self.name_normalized = name.normalizedForSearch
         self.sortOrder = sortOrder
         self.isExpanded = isExpanded
-        self.mediaCollection = mediaCollection
     }
 }
 
 @Model public class Version {
-    var dbVersion: Int32 = 0
-    public init() {
+    var dbVersion: Int = 0
+    public init(dbVersion: Int) {
+        self.dbVersion = dbVersion
     }
 }
 

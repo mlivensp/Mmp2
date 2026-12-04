@@ -69,8 +69,8 @@ extension PlaybackConstant {
 }
 
 extension PlaybackProgression {
-    static func makeDraft() -> PlaybackProgression {
-        PlaybackProgression(start: 80, increment: 2, max: 100, timesToPlayEach: 1)
+    static func makeDraft(start: Int = 80, increment: Int = 2, max: Int = 100, timesToPlayEach: Int = 1) -> PlaybackProgression {
+        PlaybackProgression(start: start, increment: increment, max: max, timesToPlayEach: timesToPlayEach)
     }
 }
 

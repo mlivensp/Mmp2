@@ -24,19 +24,25 @@ extension SourceGroupPickerSheet {
         }
 
         func loadGroups() {
-            let mediaCollectionId = sourceVM.mediaCollection.persistentModelID
-            let descriptor = FetchDescriptor<SourceGroup>(
-                predicate: #Predicate {
-                    $0.mediaCollection.persistentModelID == mediaCollectionId
-                }, sortBy: [
-                    SortDescriptor(\.name_normalized),
-                    SortDescriptor(\.primitiveName)
-                ]
-            )
+//            let mediaCollectionId = sourceVM.mediaCollection.persistentModelID
+//            let descriptor = FetchDescriptor<SourceGroup>(
+//                predicate: #Predicate {
+//                    $0.mediaCollection.persistentModelID == mediaCollectionId
+//                }, sortBy: [
+//                    SortDescriptor(\.name_normalized),
+//                    SortDescriptor(\.primitiveName)
+//                ]
+//            )
 
-            groups =
-                (try? context.fetch(descriptor))
-                ?? []
+            groups = sourceVM.mediaCollection.sourceGroups.sorted {
+                if $0.name_normalized == $1.name_normalized {
+                    return $0.primitiveName < $1.primitiveName
+                }
+                
+                return $0.name_normalized < $1.name_normalized
+            }
+//                (try? context.fetch(descriptor))
+//                ?? []
         }
 
         func isAlreadyInGroup(
@@ -71,10 +77,10 @@ extension SourceGroupPickerSheet {
             let maxSortOrder = max(maxGroupSortOrder, maxSourceSortOrder)
             let group = SourceGroup(
                 name: name,
-                sortOrder: maxSortOrder + 1,
-                mediaCollection: sourceVM.mediaCollection
+                sortOrder: maxSortOrder + 1
             )
 
+            sourceVM.mediaCollection.sourceGroups.append(group)
             sourceVM.sourceGroup = group
         }
     }
