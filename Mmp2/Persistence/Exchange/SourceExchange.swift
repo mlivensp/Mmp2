@@ -19,7 +19,7 @@ struct SourceExchange: Codable {
     let path: String?
     let duration: String
     let isArchived: Bool
-    let lastPlayed: Date?
+    let lastPlayed: String?
     let numberTimesPlayed: Int
     let notes: String?
     enum CodingKeys: String, CodingKey {

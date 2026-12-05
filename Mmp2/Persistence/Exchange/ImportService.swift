@@ -12,6 +12,8 @@ import os
 struct ImportService {
     
     private let context: ModelContext
+    private let iso8601Parser =
+        Date.ISO8601FormatStyle(includingFractionalSeconds: true)
     
     init(context: ModelContext) {
         self.context = context
@@ -28,12 +30,18 @@ struct ImportService {
     func importFile(from data: Data) throws {
         
         let decoder = JSONDecoder()
+        let versionInfo: ExchangeFileHeader
+        
         do {
-            let versionInfo = try decoder.decode(
+            versionInfo = try decoder.decode(
                 ExchangeFileHeader.self,
                 from: data
             )
+        } catch {
+            versionInfo = ExchangeFileHeader(version: VersionInfo(major: 1, minor: 0))
+        }
             
+        do {
             let exchangeFile: ExchangeFile
             switch versionInfo.version.major {
             case 1:
@@ -140,6 +148,19 @@ struct ImportService {
             duration = durationValue
         }
         
+        let lastPlayed: Date?
+        
+        if let lastPlayedValue = sourceExchange.lastPlayed {
+            do {
+                lastPlayed = try iso8601Parser.parse(lastPlayedValue)
+            } catch {
+                Log.persistence.error("Attempt to parse invalid date: '\(lastPlayedValue)'")
+                lastPlayed = nil
+            }
+        } else {
+            lastPlayed = nil
+        }
+        
         let source = Source.makeDraft(
             name: sourceExchange.name,
             sortOrder: sourceExchange.sortOrder,
@@ -150,7 +171,7 @@ struct ImportService {
             path: sourceExchange.path,
             duration: duration,
             isArchived: sourceExchange.isArchived,
-            lastPlayed: sourceExchange.lastPlayed,
+            lastPlayed: lastPlayed,
             numberTimesPlayed: sourceExchange.numberTimesPlayed,
             notes: sourceExchange.notes,
             mediaCollection: mediaCollection,
@@ -195,6 +216,19 @@ struct ImportService {
             duration = .zero
         }
         
+        let lastPlayed: Date?
+        
+        if let lastPlayedValue = clipExchange.lastPlayed {
+            do {
+                lastPlayed = try iso8601Parser.parse(lastPlayedValue)
+            } catch {
+                Log.persistence.error("Attempt to parse invalid date: '\(lastPlayedValue)'")
+                lastPlayed = nil
+            }
+        } else {
+            lastPlayed = nil
+        }
+
         let clip = Clip.makeDraft(
             name: clipExchange.name,
             startSeconds: startSeconds,
@@ -204,7 +238,7 @@ struct ImportService {
             isFavorite: clipExchange.isFavorite,
             bpm: clipExchange.bpm,
             duration: duration,
-            lastPlayed: clipExchange.lastPlayed,
+            lastPlayed: lastPlayed,
             numberTimesPlayed: clipExchange.numberTimesPlayed,
             notes: clipExchange.notes,
             source: source,

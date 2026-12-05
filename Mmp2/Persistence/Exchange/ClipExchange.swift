@@ -17,7 +17,7 @@ struct ClipExchange: Codable {
     let isFavorite: Bool
     let bpm: Int?
     let duration: String
-    let lastPlayed: Date?
+    let lastPlayed: String?
     let numberTimesPlayed: Int
     let notes: String?
 }

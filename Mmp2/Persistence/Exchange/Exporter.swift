@@ -115,7 +115,7 @@ struct Exporter {
             path: source.path,
             duration: source.duration.timeIntervalString,
             isArchived: source.isArchived,
-            lastPlayed: source.lastPlayed,
+            lastPlayed: source.lastPlayed?.ISO8601Format(),
             numberTimesPlayed: source.numberTimesPlayed,
             notes: source.notes)
     }
@@ -146,7 +146,7 @@ struct Exporter {
             isFavorite: clip.isFavorite,
             bpm: clip.bpm,
             duration: clip.duration.timeIntervalString,
-            lastPlayed: clip.lastPlayed,
+            lastPlayed: clip.lastPlayed?.ISO8601Format(),
             numberTimesPlayed: clip.numberTimesPlayed,
             notes: clip.notes)
     }

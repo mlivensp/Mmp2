@@ -20,51 +20,5 @@
             landmarkType = "14">
          </BreakpointContent>
       </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "D8F9810E-7698-40E5-B7A5-B1743CD7D712"
-            shouldBeEnabled = "Yes"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "Mmp2/App/Mmp2App.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "113"
-            endingLineNumber = "113"
-            landmarkName = "body"
-            landmarkType = "24">
-            <Locations>
-               <Location
-                  uuid = "D8F9810E-7698-40E5-B7A5-B1743CD7D712 - 1908300a9e07fcf8"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "closure #2 (Swift.Result&lt;Swift.Array&lt;Foundation.URL&gt;, Swift.Error&gt;) -&gt; () in closure #1 () -&gt; &lt;&lt;opaque return type of SwiftUI.View.fileExporter&lt;&#x3c4;_0_0 where &#x3c4;_1_0: SwiftUI.FileDocument&gt;(isPresented: SwiftUI.Binding&lt;Swift.Bool&gt;, document: Swift.Optional&lt;&#x3c4;_1_0&gt;, contentType: UniformTypeIdentifiers.UTType, defaultFilename: Swift.Optional&lt;Swift.String&gt;, onCompletion: (Swift.Result&lt;Foundation.URL, Swift.Error&gt;) -&gt; ()) -&gt; some&gt;&gt;.0 in Mmp.Mmp2App.body.getter : some"
-                  moduleName = "Mmp.debug.dylib"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Volumes/X9%20Pro/Projects/Mmp2/Mmp2/App/Mmp2App.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "114"
-                  endingLineNumber = "114">
-               </Location>
-               <Location
-                  uuid = "D8F9810E-7698-40E5-B7A5-B1743CD7D712 - 1908300a9e07fcf8"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "closure #2 (Swift.Result&lt;Swift.Array&lt;Foundation.URL&gt;, Swift.Error&gt;) -&gt; () in closure #1 () -&gt; &lt;&lt;opaque return type of SwiftUI.View.fileExporter&lt;&#x3c4;_0_0 where &#x3c4;_1_0: SwiftUI.FileDocument&gt;(isPresented: SwiftUI.Binding&lt;Swift.Bool&gt;, document: Swift.Optional&lt;&#x3c4;_1_0&gt;, contentType: UniformTypeIdentifiers.UTType, defaultFilename: Swift.Optional&lt;Swift.String&gt;, onCompletion: (Swift.Result&lt;Foundation.URL, Swift.Error&gt;) -&gt; ()) -&gt; some&gt;&gt;.0 in Mmp.Mmp2App.body.getter : some"
-                  moduleName = "Mmp.debug.dylib"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Volumes/X9%20Pro/Projects/Mmp2/Mmp2/App/Mmp2App.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "114"
-                  endingLineNumber = "114">
-               </Location>
-            </Locations>
-         </BreakpointContent>
-      </BreakpointProxy>
    </Breakpoints>
 </Bucket>
