@@ -166,7 +166,7 @@ struct Mmp2App: App {
     }
     
     private func deleteAllData() throws {
-        try modelContext.delete(model: Version.self)
+//        try modelContext.delete(model: Version.self)
         try modelContext.delete(model: Settings.self)
         try modelContext.delete(model: MediaCollection.self)
         try modelContext.delete(model: PlaylistGroup.self)

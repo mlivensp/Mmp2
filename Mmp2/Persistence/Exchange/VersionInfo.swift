@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct VersionExchange: Codable {
+struct VersionInfo: Codable {
     let major: Int
     let minor: Int
 }

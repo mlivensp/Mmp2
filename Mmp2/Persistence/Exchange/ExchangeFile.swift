@@ -9,7 +9,16 @@ import Foundation
 
 struct ExchangeFile: Codable {
     let os: String
-    let version: VersionExchange?
+    let version: VersionInfo?
+    let settings: SettingsExchange
+    let mediaCollections: [MediaCollectionBundleExchange]
+    let playlistGroups: [PlaylistGroupExchange]
+    let playlists: [PlaylistBundleExchange]
+}
+
+struct ExchangeFileV1: Codable {
+    let os: String
+    let version: VersionInfo?
     let settings: SettingsExchange
     let mediaCollections: [MediaCollectionBundleExchange]
     let playlistGroups: [PlaylistGroupExchange]

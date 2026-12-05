@@ -17,21 +17,38 @@ struct ImportService {
         self.context = context
     }
     
-    func importFile(from data: Data) throws {
-        
-        let decoder = JSONDecoder()
-        let exchangeFile = try decoder.decode(ExchangeFile.self, from: data)
-        
+    fileprivate func importData(_ exchangeFile: ExchangeFile) {
         importSettings(exchangeFile.settings)
-//        importVersion(exchangeFile.version)
+        //        importVersion(exchangeFile.version)
         let (sourceMap, clipMap) = importMediaCollections(exchangeFile.mediaCollections)
         let playlistGroupMap = importPlaylistGroups(exchangeFile.playlistGroups)
         importPlaylists(exchangeFile.playlists, playlistGroupMap: playlistGroupMap, sourceMap: sourceMap, clipMap: clipMap)
-        //            exchangeFile.playlists,
-        //            exchangeFile.playlistGroups
-        //        )
+    }
+    
+    func importFile(from data: Data) throws {
         
-        try context.save()
+        let decoder = JSONDecoder()
+        do {
+            let versionInfo = try decoder.decode(
+                ExchangeFileHeader.self,
+                from: data
+            )
+            
+            let exchangeFile: ExchangeFile
+            switch versionInfo.version.major {
+            case 1:
+                let exchangeFileV1 = try decoder.decode(ExchangeFileV1.self, from: data)
+                exchangeFile = ExchangeFile(os: exchangeFileV1.os, version: exchangeFileV1.version, settings: exchangeFileV1.settings, mediaCollections: exchangeFileV1.mediaCollections, playlistGroups: exchangeFileV1.playlistGroups, playlists: exchangeFileV1.playlists)
+            default:
+                throw AppError.unknownImportVersion("\(versionInfo.version.major).\(versionInfo.version.minor)")
+            }
+            
+            importData(exchangeFile)
+            
+            try context.save()
+        } catch {
+            Log.persistence.error("Error importing data: \(error.localizedDescription)")
+        }
     }
     
     // MARK: Settings
@@ -42,13 +59,6 @@ struct ImportService {
         )
         
         context.insert(settings)
-    }
-    
-    // MARK: Version
-    private func importVersion(_ versionExchange: VersionExchange) {
-        // TODO: handle version
-//        let version = Version.makeDraft(dbVersion: versionExchange.dbVersion)
-//        context.insert(version)
     }
     
     // MARK: MediaCollections

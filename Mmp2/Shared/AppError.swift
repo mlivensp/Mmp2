@@ -17,6 +17,7 @@ nonisolated enum AppError: Error, Equatable {
     case invalidEndMeasure
     case invalidMeasure1Start
     case invalidState
+    case unknownImportVersion(String)
     
 //    static func == (lhs: AppError, rhs: AppError) -> Bool {
 //            switch (lhs, rhs) {

@@ -34,7 +34,7 @@ struct Exporter {
         
         let exchangeFile = ExchangeFile(
             os: "MacOS",
-            version: VersionExchange(major: 1, minor: 0),
+            version: VersionInfo(major: 1, minor: 0),
             settings: SettingsExchange(startupLocation: "Media", theme: "system"),
             mediaCollections: mediaCollections.map { makeMediaCollectionBundleExchange($0, sourceMap: &sourceMap, clipMap: &clipMap) },
             playlistGroups: playlistGroups.map { makePlaylistGroupsExchange($0) },
