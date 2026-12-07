@@ -55,11 +55,9 @@ struct CollectionsRootView: View {
     var body: some View {
         NavigationSplitView {
             SidebarView()
-        } content: {
-            CollectionsView()
         } detail: {
             HomeDetailStack {
-                SourcesView()
+                CollectionsView()
             }
         }
     }
@@ -110,6 +108,8 @@ private struct HomeDetailStack<Content: View>: View {
                     let _ = logDestination(route)
                     
                     switch route {
+                    case .sources(let collection):
+                        SourcesView(collection: collection)
                     case .collectionEdit(let collection):
                         CollectionEditView(collection: collection)
                     case .sourceEdit(let source, let collection):
@@ -124,6 +124,8 @@ private struct HomeDetailStack<Content: View>: View {
     }
     private func logDestination(_ route: DetailRoute) {
         switch route {
+        case .sources:
+            Log.ui.notice("destination - sources")
         case .collectionEdit:
             Log.ui.notice("destination - collectionEdit")
         case .sourceEdit:
