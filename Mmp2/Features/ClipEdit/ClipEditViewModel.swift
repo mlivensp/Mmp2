@@ -7,6 +7,7 @@
 
 import Foundation
 import SwiftData
+import os
 
 extension ClipEditView {
     @Observable
@@ -386,10 +387,11 @@ extension ClipEditView {
                 clip.endSeconds = endSeconds.roundedTo2Places()
             }
             
-            clip.source = source
+            source.clips.append(clip)
 
             try playbackVM.apply(to: clip.playback, context: context)
             try context.save()
+            Log.persistence.notice("Clip successfully saved")
             return true
         }
         

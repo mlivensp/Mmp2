@@ -121,34 +121,34 @@ struct SinglePlayerView: View {
         )
     }
     
-    @State private var addClipStart: String?
-    @State private var addClipEnd: String?
+    @State private var addClipStart: TimeInterval?
+    @State private var addClipEnd: TimeInterval?
     
     private var addClipArea: some View {
         VStack {
             HStack {
                 Button(action: {
-                    addClipStart = controller.position
+                    addClipStart = controller.positionSeconds
                 }, label: {
                     Text("Start")
                 })
                 
-                Text(addClipStart ?? "0:00")
+                Text(TimeFormatter.shared.string(from: addClipStart))
             }
             
             HStack {
                 Button(action: {
-                    addClipEnd = controller.position
+                    addClipEnd = controller.positionSeconds
                 }, label: {
                     Text("End")
                 })
                 
-                Text(addClipEnd ?? "0:00")
+                Text(TimeFormatter.shared.string(from: addClipEnd))
             }
             
             Button(action: {
                 guard let source else { return }
-                let clip = Clip.makeDraft(source: source)
+                let clip = Clip.makeDraft(startSeconds: addClipStart ?? 0, endSeconds: addClipEnd ?? 0, source: source)
 
                 appRootManager.selectedSource = source
                 appRootManager.editingClip = clip

@@ -15,7 +15,8 @@ final class TimeFormatter {
 
     // MARK: - Formatting
 
-    func string(from seconds: Double) -> String {
+    func string(from seconds: Double?) -> String {
+        guard let seconds else { return "0:00:00" }
         guard seconds.isFinite else { return "0:00.00" }
 
         let totalMilliseconds = Int((seconds * 1000).rounded())

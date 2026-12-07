@@ -151,10 +151,7 @@ struct ImportService {
     }
     
     private func importSource(_ mediaCollection: MediaCollection, _ sourceExchange: SourceExchange, _ playback: Playback, _ sourceGroupMap: [UUID: SourceGroup]) -> Source {
-        var sourceGroup: SourceGroup? = nil
-        var measure1Start: Double? = nil
-        var duration: Double = .zero
-        
+        var sourceGroup: SourceGroup? = nil        
         if let sourceGroupId = sourceExchange.sourceGroupId {
             sourceGroup = sourceGroupMap[sourceGroupId]
         }

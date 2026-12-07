@@ -55,6 +55,12 @@ final class MediaPlayerController {
         return sequencer?.displayRate ?? "?"
     }
     
+    var positionSeconds: TimeInterval {
+        let currentTime = player.currentTime()
+        guard currentTime.isNumeric else { return .zero }
+        return currentTime.seconds
+    }
+    
     var position: String {
         let currentTime = player.currentTime()
         let t = CMTimeGetSeconds(currentTime)
