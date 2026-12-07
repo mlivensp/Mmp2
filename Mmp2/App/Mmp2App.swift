@@ -70,21 +70,6 @@ struct Mmp2App: App {
                                 // TODO: notify user
                                 Log.persistence.warning("error importing data file: \(error.localizedDescription)")
                             }
-                        } else {
-//                            switch result {
-//                            case .success(let url):
-//                                guard let url = url.first else { return }
-//                                do {
-//                                    let importer = Importer()
-//                                    try importer.importFromURL(url, modelContext: modelContext)
-//                                } catch {
-//                                    // TODO: notify user
-//                                    let _ = print(error.localizedDescription)
-//                                }
-//                            case .failure(let error):
-//                                // TODO: handle error
-//                                print(error.localizedDescription)
-//                            }
                         }
                     }
                     .fileImporter(
