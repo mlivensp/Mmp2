@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct PlaylistItemBundleExchange: Codable {
+struct PlaylistItemAggregateExchange: Codable {
     let playlistItem: PlaylistItemExchange
     let playback: PlaybackExchange?
 }

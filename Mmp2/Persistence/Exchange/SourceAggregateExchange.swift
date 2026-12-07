@@ -7,8 +7,8 @@
 
 import Foundation
 
-struct SourceBundleExchange: Codable {
+struct SourceAggregateExchange: Codable {
     let source: SourceExchange
     let playback: PlaybackExchange
-    let clips: [ClipBundleExchange]?
+    let clips: [ClipAggregateExchange]?
 }

@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct MediaCollectionBundleExchange: Codable {
+struct MediaCollectionAggregateExchange: Codable {
     let mediaCollection: MediaCollectionExchange
     let sourceGroups: [SourceGroupExchange]?
     let sources: [SourceBundleExchange]?

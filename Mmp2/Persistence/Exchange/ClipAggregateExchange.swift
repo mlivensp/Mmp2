@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct ClipBundleExchange: Codable {
+struct ClipAggregateExchange: Codable {
     let clip: ClipExchange
     let playback: PlaybackExchange
 }
