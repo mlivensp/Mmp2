@@ -13,7 +13,7 @@ struct ImportService {
     
     private let context: ModelContext
     private let iso8601Parser =
-        Date.ISO8601FormatStyle(includingFractionalSeconds: true)
+    Date.ISO8601FormatStyle(includingFractionalSeconds: true)
     
     init(context: ModelContext) {
         self.context = context
@@ -40,7 +40,7 @@ struct ImportService {
         } catch {
             versionInfo = ExchangeFileHeader(version: VersionInfo(major: 1, minor: 0))
         }
-            
+        
         do {
             let exchangeFile: ExchangeFile
             switch versionInfo.version.major {
@@ -54,8 +54,27 @@ struct ImportService {
             importData(exchangeFile)
             
             try context.save()
+        } catch let DecodingError.dataCorrupted(context) {
+            print("Data corrupted")
+            print("Path: \(context.codingPath)")
+            print("Description: \(context.debugDescription)")
+        }
+        catch let DecodingError.keyNotFound(key, context) {
+            print("Key not found: \(key.stringValue)")
+            print("Path: \(context.codingPath)")
+            print("Description: \(context.debugDescription)")
+        }
+        catch let DecodingError.typeMismatch(type, context) {
+            print("Type mismatch: \(type)")
+            print("Path: \(context.codingPath)")
+            print("Description: \(context.debugDescription)")
+        }
+        catch let DecodingError.valueNotFound(type, context) {
+            print("Value not found: \(type)")
+            print("Path: \(context.codingPath)")
+            print("Description: \(context.debugDescription)")
         } catch {
-            Log.persistence.error("Error importing data: \(error.localizedDescription)")
+            print(error)
         }
     }
     
@@ -70,7 +89,7 @@ struct ImportService {
     }
     
     // MARK: MediaCollections
-    private func importMediaCollections(_ mediaCollectionBundles: [MediaCollectionBundleExchange]) -> (sourceMap: [UUID: Source], clipMap: [UUID: Clip]) {
+    private func importMediaCollections(_ mediaCollectionBundles: [MediaCollectionAggregateExchange]) -> (sourceMap: [UUID: Source], clipMap: [UUID: Clip]) {
         var sourceMap: [UUID: Source] = [:]
         var clipMap: [UUID: Clip] = [:]
         
@@ -117,7 +136,7 @@ struct ImportService {
     }
     
     // MARK: Sources
-    private func importSources(_ mediaCollection: MediaCollection, _ sourceBundles: [SourceBundleExchange], sourceGroupMap: [UUID: SourceGroup], sourceMap: inout [UUID: Source], clipMap: inout [UUID: Clip]) {
+    private func importSources(_ mediaCollection: MediaCollection, _ sourceBundles: [SourceAggregateExchange], sourceGroupMap: [UUID: SourceGroup], sourceMap: inout [UUID: Source], clipMap: inout [UUID: Clip]) {
         
         for sourceBundle in sourceBundles {
             let playback = importPlayback(sourceBundle.playback)
@@ -139,15 +158,7 @@ struct ImportService {
         if let sourceGroupId = sourceExchange.sourceGroupId {
             sourceGroup = sourceGroupMap[sourceGroupId]
         }
-        
-        if let measure1StartValue = sourceExchange.measure1Start {
-            measure1Start = try? TimeFormatter.shared.seconds(from: measure1StartValue)
-        }
-        
-        if let durationValue = timeInterval(from: sourceExchange.duration) {
-            duration = durationValue
-        }
-        
+
         let lastPlayed: Date?
         
         if let lastPlayedValue = sourceExchange.lastPlayed {
@@ -164,12 +175,12 @@ struct ImportService {
         let source = Source.makeDraft(
             name: sourceExchange.name,
             sortOrder: sourceExchange.sortOrder,
-            measure1Start: measure1Start,
+            measure1Start: sourceExchange.measure1Start,
             isFavorite: sourceExchange.isFavorite,
             isExpanded: sourceExchange.isExpanded,
             bpm: sourceExchange.bpm,
             path: sourceExchange.path,
-            duration: duration,
+            duration: sourceExchange.duration,
             isArchived: sourceExchange.isArchived,
             lastPlayed: lastPlayed,
             numberTimesPlayed: sourceExchange.numberTimesPlayed,
@@ -184,7 +195,7 @@ struct ImportService {
     }
     
     // MARK: Clips
-    private func importClipBundle(_ source: Source, _ clipBundle: ClipBundleExchange, clipMap: inout [UUID: Clip]) -> Clip {
+    private func importClipBundle(_ source: Source, _ clipBundle: ClipAggregateExchange, clipMap: inout [UUID: Clip]) -> Clip {
         let playback = importPlayback(clipBundle.playback)
         let clip = importClip(source, playback, clipBundle.clip)
         clipMap[clipBundle.clip.id] = clip
@@ -192,30 +203,6 @@ struct ImportService {
     }
     
     private func importClip(_ source: Source, _ playback: Playback, _ clipExchange: ClipExchange) -> Clip {
-        let startSeconds: Double
-        let endSeconds: Double
-        
-        do {
-            startSeconds = try TimeFormatter.shared.seconds(from: clipExchange.startTime)
-        } catch {
-            Log.persistence.error("importing startSeconds value [\(clipExchange.startTime)]: \(error.localizedDescription)")
-            startSeconds = .zero
-        }
-        
-        do {
-            endSeconds = try TimeFormatter.shared.seconds(from: clipExchange.endTime)
-        } catch {
-            Log.persistence.error("importing endSeconds value [\(clipExchange.endTime)]: \(error.localizedDescription)")
-            endSeconds = .zero
-        }
-        
-        let duration: Double
-        if let durationValue = timeInterval(from: clipExchange.duration) {
-            duration = durationValue
-        } else {
-            duration = .zero
-        }
-        
         let lastPlayed: Date?
         
         if let lastPlayedValue = clipExchange.lastPlayed {
@@ -228,16 +215,16 @@ struct ImportService {
         } else {
             lastPlayed = nil
         }
-
+        
         let clip = Clip.makeDraft(
             name: clipExchange.name,
-            startSeconds: startSeconds,
-            endSeconds: endSeconds,
+            startSeconds: clipExchange.startTime,
+            endSeconds: clipExchange.endTime,
             firstMeasure: clipExchange.firstMeasure,
             lastMeasure: clipExchange.lastMeasure,
             isFavorite: clipExchange.isFavorite,
             bpm: clipExchange.bpm,
-            duration: duration,
+            duration: clipExchange.duration,
             lastPlayed: lastPlayed,
             numberTimesPlayed: clipExchange.numberTimesPlayed,
             notes: clipExchange.notes,
@@ -255,7 +242,7 @@ struct ImportService {
             playback.playbackConstant = importPlaybackConstant(constantExchange)
         } else if let progressionExchange = playbackExchange.progression {
             playback.playbackProgression = importPlaybackProgression(progressionExchange)
-        } else if let sequencesExchange = playbackExchange.sequences {
+        } else if let sequencesExchange = playbackExchange.sequence {
             let sequences = importPlaybackSequences(sequencesExchange)
             playback.playbackSequences = []
             for sequence in sequences {
@@ -286,7 +273,7 @@ struct ImportService {
                 playOrder: sequenceExchange.playOrder,
                 value: sequenceExchange.value,
                 timesToPlay: sequenceExchange.timesToPlay
-                )
+            )
             sequences.append(sequence)
         }
         
@@ -307,32 +294,24 @@ struct ImportService {
     }
     
     // MARK: Playlists
-    private func importPlaylists(_ playlistBundles: [PlaylistBundleExchange], playlistGroupMap: [String: PlaylistGroup], sourceMap: [UUID: Source], clipMap: [UUID: Clip]) {
-        for playlistBundle in playlistBundles {
-            let playlist = importPlaylist(playlistBundle.playlist)
+    private func importPlaylists(_ playlistAggregates: [PlaylistAggregateExchange], playlistGroupMap: [String: PlaylistGroup], sourceMap: [UUID: Source], clipMap: [UUID: Clip]) {
+        for playlistAggregate in playlistAggregates {
+            let playlist = importPlaylist(playlistAggregate.playlist)
             
-            if let groupNames = playlistBundle.playistGroupNames {
+            if let groupNames = playlistAggregate.playlistGroupNames {
                 importPlaylistGroupMembers(playlist, groupNames, playlistGroupMap: playlistGroupMap)
             }
             
-            importPlaylistItems(playlist, playlistBundle.playlistItems, sourceMap: sourceMap, clipMap: clipMap)
+            importPlaylistItems(playlist, playlistAggregate.playlistItems, sourceMap: sourceMap, clipMap: clipMap)
         }
     }
     
     private func importPlaylist(_ playlistExchange: PlaylistExchange) -> Playlist {
-        let duration: Double
-        
-        if let durationValue = timeInterval(from: playlistExchange.duration) {
-            duration = durationValue
-        } else {
-            duration = .zero
-        }
-        
         let playlist = Playlist.makeDraft(
             name: playlistExchange.name,
             shuffle: playlistExchange.shuffle,
             defaultSecondsToDelay: playlistExchange.defaultSecondsToDelay,
-            duration: duration,
+            duration: playlistExchange.duration,
             timesToPlay: playlistExchange.timesToPlay,
             notes: playlistExchange.notes)
         context.insert(playlist)
@@ -352,13 +331,13 @@ struct ImportService {
     }
     
     // MARK: PlaylistItems
-    private func importPlaylistItems(_ playlist: Playlist, _ playlistItemBundles: [PlaylistItemBundleExchange], sourceMap: [UUID: Source], clipMap: [UUID: Clip]) {
+    private func importPlaylistItems(_ playlist: Playlist, _ playlistItemBundles: [PlaylistItemAggregateExchange], sourceMap: [UUID: Source], clipMap: [UUID: Clip]) {
         for playlistItemBundle in playlistItemBundles {
             importPlaylistItemBundle(playlist, playlistItemBundle, sourceMap: sourceMap, clipMap: clipMap)
         }
     }
     
-    private func importPlaylistItemBundle(_ playlist: Playlist, _ playlistItemBundle: PlaylistItemBundleExchange, sourceMap: [UUID: Source], clipMap: [UUID: Clip]) {
+    private func importPlaylistItemBundle(_ playlist: Playlist, _ playlistItemBundle: PlaylistItemAggregateExchange, sourceMap: [UUID: Source], clipMap: [UUID: Clip]) {
         var playback: Playback? = nil
         
         if let playbackExchange = playlistItemBundle.playback {
@@ -388,39 +367,39 @@ struct ImportService {
         context.insert(playlistItem)
     }
     
-
+    
     // MARK: Helper functions
     func timeInterval(from timeString: String) -> TimeInterval? {
         let components = timeString.split(separator: ":")
-
+        
         switch components.count {
         case 3:
             guard
                 let hours = Double(components[0]),
                 let minutes = Double(components[1]),
                 let seconds = Double(components[2])
-            else {
+                    else {
                 return nil
             }
-
+            
             return hours * 3600 + minutes * 60 + seconds
-
+            
         case 2:
             guard
                 let minutes = Double(components[0]),
                 let seconds = Double(components[1])
-            else {
+                    else {
                 return nil
             }
-
+            
             return minutes * 60 + seconds
-
+            
         case 1:
             return Double(components[0])
-
+            
         default:
             return nil
         }
     }
-
+    
 }

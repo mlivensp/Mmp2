@@ -11,7 +11,7 @@ struct PlaylistExchange: Codable {
     let name: String
     let shuffle: Bool
     let defaultSecondsToDelay: Int
-    let duration: String
+    let duration: Double
     let timesToPlay: Int?
     let notes: String?
 }

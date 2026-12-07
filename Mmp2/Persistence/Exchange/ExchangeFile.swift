@@ -11,16 +11,16 @@ struct ExchangeFile: Codable {
     let os: String
     let version: VersionInfo?
     let settings: SettingsExchange
-    let mediaCollections: [MediaCollectionBundleExchange]
+    let mediaCollections: [MediaCollectionAggregateExchange]
     let playlistGroups: [PlaylistGroupExchange]
-    let playlists: [PlaylistBundleExchange]
+    let playlists: [PlaylistAggregateExchange]
 }
 
 struct ExchangeFileV1: Codable {
     let os: String
     let version: VersionInfo?
     let settings: SettingsExchange
-    let mediaCollections: [MediaCollectionBundleExchange]
+    let mediaCollections: [MediaCollectionAggregateExchange]
     let playlistGroups: [PlaylistGroupExchange]
-    let playlists: [PlaylistBundleExchange]
+    let playlists: [PlaylistAggregateExchange]
 }

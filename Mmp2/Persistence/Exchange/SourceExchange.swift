@@ -12,12 +12,12 @@ struct SourceExchange: Codable {
     let sourceGroupId: UUID?
     let name: String
     let sortOrder: Int
-    let measure1Start: String?
+    let measure1Start: Double?
     let isExpanded: Bool
     let isFavorite: Bool
     let bpm: Int?
     let path: String?
-    let duration: String
+    let duration: Double
     let isArchived: Bool
     let lastPlayed: String?
     let numberTimesPlayed: Int

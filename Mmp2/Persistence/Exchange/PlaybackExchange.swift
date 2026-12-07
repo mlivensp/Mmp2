@@ -11,5 +11,5 @@ struct PlaybackExchange: Codable {
     let timesToPlay: Int?
     let constant: PlaybackConstantExchange?
     let progression: PlaybackProgressionExchange?
-    let sequences: [PlaybackSequenceExchange]?
+    let sequence: [PlaybackSequenceExchange]?
 }

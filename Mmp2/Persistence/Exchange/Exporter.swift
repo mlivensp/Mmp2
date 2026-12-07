@@ -47,7 +47,7 @@ struct Exporter {
     private func makeMediaCollectionBundleExchange(
         _ mediaCollection: MediaCollection,
         sourceMap: inout [PersistentIdentifier: UUID],
-        clipMap: inout [PersistentIdentifier: UUID]) -> MediaCollectionBundleExchange {
+        clipMap: inout [PersistentIdentifier: UUID]) -> MediaCollectionAggregateExchange {
             
             var sourceGroupMap: [PersistentIdentifier: UUID] = [:]
             let mediaCollectionExchange = MediaCollectionExchange(
@@ -56,7 +56,7 @@ struct Exporter {
                 notes: mediaCollection.notes)
             let sourceGroupExchangeList = mediaCollection.sourceGroups.map { makeSourceGroupExchange($0, sourceGroupMap: &sourceGroupMap) }
             let sourceBundleExchangeList = mediaCollection.sources.map { makeSourceBundleExchange($0, sourceGroupMap: sourceGroupMap, sourceMap: &sourceMap, clipMap: &clipMap)}
-            return MediaCollectionBundleExchange(mediaCollection: mediaCollectionExchange, sourceGroups: sourceGroupExchangeList, sources: sourceBundleExchangeList)
+            return MediaCollectionAggregateExchange(mediaCollection: mediaCollectionExchange, sourceGroups: sourceGroupExchangeList, sources: sourceBundleExchangeList)
         }
     
     // MARK: SourceGroup
@@ -75,9 +75,9 @@ struct Exporter {
         _ source: Source,
         sourceGroupMap: [PersistentIdentifier: UUID],
         sourceMap: inout [PersistentIdentifier: UUID],
-        clipMap: inout [PersistentIdentifier: UUID]) -> SourceBundleExchange {
+        clipMap: inout [PersistentIdentifier: UUID]) -> SourceAggregateExchange {
             
-            var clips: [ClipBundleExchange]? = nil
+            var clips: [ClipAggregateExchange]? = nil
             
             let sourceExchange = makeSourceExchange(source, sourceGroupMap: sourceGroupMap, sourceMap: &sourceMap)
             let playbackExchange = makePlaybackExchange(source.playback)
@@ -85,7 +85,7 @@ struct Exporter {
             if !source.clips.isEmpty {
                 clips = makeClipBundleList(source.clips, clipMap: &clipMap)
             }
-            return SourceBundleExchange(
+            return SourceAggregateExchange(
                 source: sourceExchange,
                 playback: playbackExchange,
                 clips: clips
@@ -108,12 +108,12 @@ struct Exporter {
             sourceGroupId: sourceGroupId,
             name: source.primitiveName,
             sortOrder: source.sortOrder,
-            measure1Start: source.measure1Start?.timeIntervalString,
+            measure1Start: source.measure1Start,
             isExpanded: source.isExpanded,
             isFavorite: source.isFavorite,
             bpm: source.bpm,
             path: source.path,
-            duration: source.duration.timeIntervalString,
+            duration: source.duration,
             isArchived: source.isArchived,
             lastPlayed: source.lastPlayed?.ISO8601Format(),
             numberTimesPlayed: source.numberTimesPlayed,
@@ -121,12 +121,12 @@ struct Exporter {
     }
     
     // MARK: ClipBundle
-    private func makeClipBundleList(_ clips: [Clip], clipMap: inout [PersistentIdentifier: UUID]) -> [ClipBundleExchange] {
-        var clipBundles: [ClipBundleExchange] = []
+    private func makeClipBundleList(_ clips: [Clip], clipMap: inout [PersistentIdentifier: UUID]) -> [ClipAggregateExchange] {
+        var clipBundles: [ClipAggregateExchange] = []
         for clip in clips {
             let clipExchange = makeClipExchange(clip, clipMap: &clipMap)
             let playbackExchange = makePlaybackExchange(clip.playback)
-            let clipBundle = ClipBundleExchange(clip: clipExchange, playback: playbackExchange)
+            let clipBundle = ClipAggregateExchange(clip: clipExchange, playback: playbackExchange)
             clipBundles.append(clipBundle)
         }
         
@@ -139,13 +139,13 @@ struct Exporter {
         return ClipExchange(
             id: uuid,
             name: clip.primitiveName,
-            startTime: clip.startSeconds.timeIntervalString,
-            endTime: clip.endSeconds.timeIntervalString,
+            startTime: clip.startSeconds,
+            endTime: clip.endSeconds,
             firstMeasure: clip.firstMeasure,
             lastMeasure: clip.lastMeasure,
             isFavorite: clip.isFavorite,
             bpm: clip.bpm,
-            duration: clip.duration.timeIntervalString,
+            duration: clip.duration,
             lastPlayed: clip.lastPlayed?.ISO8601Format(),
             numberTimesPlayed: clip.numberTimesPlayed,
             notes: clip.notes)
@@ -181,7 +181,7 @@ struct Exporter {
             timesToPlay: playback.timesToPlay,
             constant: constant,
             progression: progression,
-            sequences: sequences)
+            sequence: sequences)
     }
     
     // MARK: PlaylistGroups
@@ -190,7 +190,7 @@ struct Exporter {
     }
     
     // MARK: Playlists
-    private func makePlaylistBundleExchange(_ playlist: Playlist, sourceMap: [PersistentIdentifier: UUID], clipMap: [PersistentIdentifier: UUID]) -> PlaylistBundleExchange {
+    private func makePlaylistBundleExchange(_ playlist: Playlist, sourceMap: [PersistentIdentifier: UUID], clipMap: [PersistentIdentifier: UUID]) -> PlaylistAggregateExchange {
         let playlistExchange = makePlaylistExchange(playlist)
         var playlistGroupNames: [String]? = nil
         
@@ -200,7 +200,7 @@ struct Exporter {
         
         let playlistItemExchanges = playlist.playlistItems.map { makePlaylistItemBundleExchange($0, sourceMap: sourceMap, clipMap: clipMap) }
         
-        return PlaylistBundleExchange(playlist: playlistExchange, playistGroupNames: playlistGroupNames, playlistItems: playlistItemExchanges)
+        return PlaylistAggregateExchange(playlist: playlistExchange, playlistGroupNames: playlistGroupNames, playlistItems: playlistItemExchanges)
     }
     
     private func makePlaylistExchange(_ playlist: Playlist) -> PlaylistExchange {
@@ -208,12 +208,12 @@ struct Exporter {
             name: playlist.primitiveName,
             shuffle: playlist.shuffle,
             defaultSecondsToDelay: playlist.defaultSecondsToDelay,
-            duration: playlist.duration.timeIntervalString,
+            duration: playlist.duration,
             timesToPlay: playlist.timesToPlay,
             notes: playlist.notes)
     }
     
-    private func makePlaylistItemBundleExchange(_ playlistItem: PlaylistItem, sourceMap: [PersistentIdentifier: UUID], clipMap: [PersistentIdentifier: UUID]) -> PlaylistItemBundleExchange {
+    private func makePlaylistItemBundleExchange(_ playlistItem: PlaylistItem, sourceMap: [PersistentIdentifier: UUID], clipMap: [PersistentIdentifier: UUID]) -> PlaylistItemAggregateExchange {
         var playbackExchange: PlaybackExchange? = nil
         let playlistItemExchange = makePlaylistItemExchange(playlistItem, sourceMap: sourceMap, clipMap: clipMap)
         
@@ -221,7 +221,7 @@ struct Exporter {
             playbackExchange = makePlaybackExchange(playback)
         }
         
-        return PlaylistItemBundleExchange(playlistItem: playlistItemExchange, playback: playbackExchange)
+        return PlaylistItemAggregateExchange(playlistItem: playlistItemExchange, playback: playbackExchange)
     }
     
     private func makePlaylistItemExchange(_ playlistItem: PlaylistItem, sourceMap: [PersistentIdentifier: UUID], clipMap: [PersistentIdentifier: UUID]) -> PlaylistItemExchange {

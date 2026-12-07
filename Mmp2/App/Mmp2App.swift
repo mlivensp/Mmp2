@@ -70,40 +70,21 @@ struct Mmp2App: App {
                                 // TODO: notify user
                                 Log.persistence.warning("error importing data file: \(error.localizedDescription)")
                             }
-//                                do {
-//                                    let url = try result.get()
-//
-//                                    let document = try ExchangeDocument(
-//                                        configuration: .init(
-//                                            file: try FileWrapper(url: url)
-//                                        )
-//                                    )
-//
-//                                    let tree = try JSONDecoder().decode(
-//                                        MediaCollectionTreeExport.self,
-//                                        from: document.content
-//                                    )
-//
-//                                    importTree(tree)
-//                                }
-//                                 catch {
-//                                     logger.error("Import failed: \(error)")
-//                                 }
                         } else {
-                            switch result {
-                            case .success(let url):
-                                guard let url = url.first else { return }
-                                do {
-                                    let importer = Importer()
-                                    try importer.importFromURL(url, modelContext: modelContext)
-                                } catch {
-                                    // TODO: notify user
-                                    let _ = print(error.localizedDescription)
-                                }
-                            case .failure(let error):
-                                // TODO: handle error
-                                print(error.localizedDescription)
-                            }
+//                            switch result {
+//                            case .success(let url):
+//                                guard let url = url.first else { return }
+//                                do {
+//                                    let importer = Importer()
+//                                    try importer.importFromURL(url, modelContext: modelContext)
+//                                } catch {
+//                                    // TODO: notify user
+//                                    let _ = print(error.localizedDescription)
+//                                }
+//                            case .failure(let error):
+//                                // TODO: handle error
+//                                print(error.localizedDescription)
+//                            }
                         }
                     }
                     .fileImporter(

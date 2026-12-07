@@ -10,13 +10,13 @@ import Foundation
 struct ClipExchange: Codable {
     let id: UUID
     let name: String
-    let startTime: String
-    let endTime: String
+    let startTime: Double
+    let endTime: Double
     let firstMeasure: Int?
     let lastMeasure: Int?
     let isFavorite: Bool
     let bpm: Int?
-    let duration: String
+    let duration: Double
     let lastPlayed: String?
     let numberTimesPlayed: Int
     let notes: String?
