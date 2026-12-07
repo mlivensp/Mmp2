@@ -18,9 +18,13 @@ struct CollectionsView: View {
     @State private var isImporting: Bool = false
     @State private var isLocatingSource: Bool = false
     @State private var isDeletingCollection: Bool = false
-    @State private var collectionToDelete: MediaCollection?
     
     var body: some View {
+        let selection = Binding<MediaCollection?>(
+            get: { appRootManager.selectedMediaCollection },
+            set: { appRootManager.selectCollection($0) }
+        )
+        
         VStack {
             HStack {
                 Text("Collections")
@@ -40,9 +44,9 @@ struct CollectionsView: View {
             
             Divider()
             
-            List {
+            List(selection: selection) {
                 ForEach(mediaCollections) { mediaCollection in
-                    NavigationLink(value: DetailRoute.sources(mediaCollection)) {
+                    NavigationLink(value: mediaCollection) {
                         Text(mediaCollection.primitiveName)
                             .backgroundStyle(.green)
                             .contextMenu {
@@ -52,7 +56,7 @@ struct CollectionsView: View {
                                     Label("Edit Collection", systemImage: "pencil")
                                 }
                                 Button {
-                                    collectionToDelete = mediaCollection
+                                    appRootManager.selectedMediaCollection = mediaCollection
                                     isDeletingCollection = true
                                 } label: {
                                     Label("Delete Collection", systemImage: "trash")
@@ -65,17 +69,16 @@ struct CollectionsView: View {
                     "Delete Collection",
                     isPresented: $isDeletingCollection) {
                         Button("Delete", role: .destructive) {
-                            if let mediaCollection = collectionToDelete {
+                            if let mediaCollection = selection.wrappedValue {
                                 modelContext.delete(mediaCollection)
-                                collectionToDelete = nil
+                                appRootManager.selectedMediaCollection = nil
                             }
                         }
                         
                         Button("Cancel", role: .cancel) {
-                            collectionToDelete = nil
                         }
                     } message: {
-                        if let mediaCollection = collectionToDelete {
+                        if let mediaCollection = selection.wrappedValue {
                             Text(
                                 "Delete \(mediaCollection.primitiveName)? This cannot be undone."
                             )
@@ -83,7 +86,9 @@ struct CollectionsView: View {
                     }
             }
         }
-        .navigationTitle("Collections")
+#if os(macOS)
+        .navigationSplitViewColumnWidth(min: 180, ideal: 200)
+#endif
     }
     
     private func deleteItems(offsets: IndexSet) {

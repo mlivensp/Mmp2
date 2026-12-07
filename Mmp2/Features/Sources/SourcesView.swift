@@ -11,27 +11,34 @@ import SwiftUI
 struct SourcesView: View {
     @Environment(AppRootManager.self) private var appRootManager
 
-    let collection: MediaCollection
+    // Convenience
+    private var collection: MediaCollection? {
+        appRootManager.selectedMediaCollection
+    }
 
     var body: some View {
         VStack {
-            Text(collection.primitiveName)
+            Text(collection?.primitiveName ?? "")
                 .font(.largeTitle)
                 .fontWeight(.semibold)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.leading, formPadding)
             
             SourcesList(
-                collection: collection,
+                collection: collection,        // make this parameter optional in SourcesList
                 onSourceTapped: { appRootManager.play(source: $0) },
                 onClipTapped:   { appRootManager.play(clip: $0) }
             )
             .id(appRootManager.sourcesListRevision)
+            .overlay {
+                if collection == nil {
+                    ContentUnavailableView("No Collection Selected", systemImage: "folder")
+                }
+            }
         }
-        .navigationTitle(collection.primitiveName)
     }
 }
 
 #Preview {
-    SourcesView(collection: MediaCollection.makeDraft(name: "Collection"))
+    SourcesView()
 }
