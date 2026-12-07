@@ -10,6 +10,7 @@ import SwiftUI
 import os
 
 enum DetailRoute: Hashable {
+    case sources(MediaCollection)
     case collectionEdit(MediaCollection)
     case sourceEdit(Source, MediaCollection)
     case clipEdit(Clip, Source)
@@ -29,7 +30,6 @@ final class AppRootManager {
         }
     }
     
-    var selectedMediaCollection: MediaCollection?
     var selectedSource: Source?
     var selectedClip: Clip?
     var selectedPlaylist: Playlist?
@@ -74,16 +74,8 @@ final class AppRootManager {
         detailPath = NavigationPath()
     }
     
-    /// Called when the user picks a different collection: show its sources.
-    func selectCollection(_ collection: MediaCollection?) {
-        Log.ui.notice("selectCollection - \(collection?.primitiveName ?? "<nil>")")
-        selectedMediaCollection = collection
-        resetDetailPath()
-    }
-    
     func editCollection(_ collection: MediaCollection) {
         Log.ui.notice("editCollection - \(collection.primitiveName)")
-//        selectedMediaCollection = collection
         resetDetailPath()
         detailPath.append(DetailRoute.collectionEdit(collection))
     }
