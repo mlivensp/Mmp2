@@ -7,7 +7,7 @@
 
 import Foundation
 import SwiftUI
-internal import UniformTypeIdentifiers
+import UniformTypeIdentifiers
 
 struct ExchangeDocument: FileDocument {
     static let readableContentTypes: [UTType] = [.json]

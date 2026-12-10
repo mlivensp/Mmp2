@@ -19,10 +19,10 @@ struct ImportService {
         self.context = context
     }
     
-    fileprivate func importData(_ exchangeFile: ExchangeFile) {
+    fileprivate func importData(_ exchangeFile: ExchangeFile) throws {
         importSettings(exchangeFile.settings)
         //        importVersion(exchangeFile.version)
-        let (sourceMap, clipMap) = importMediaCollections(exchangeFile.mediaCollections)
+        let (sourceMap, clipMap) = try importMediaCollections(exchangeFile.mediaCollections)
         let playlistGroupMap = importPlaylistGroups(exchangeFile.playlistGroups)
         importPlaylists(exchangeFile.playlists, playlistGroupMap: playlistGroupMap, sourceMap: sourceMap, clipMap: clipMap)
     }
@@ -51,7 +51,7 @@ struct ImportService {
                 throw AppError.unknownImportVersion("\(versionInfo.version.major).\(versionInfo.version.minor)")
             }
             
-            importData(exchangeFile)
+            try importData(exchangeFile)
             
             try context.save()
         } catch let DecodingError.dataCorrupted(context) {
@@ -89,7 +89,7 @@ struct ImportService {
     }
     
     // MARK: MediaCollections
-    private func importMediaCollections(_ mediaCollectionBundles: [MediaCollectionAggregateExchange]) -> (sourceMap: [UUID: Source], clipMap: [UUID: Clip]) {
+    private func importMediaCollections(_ mediaCollectionBundles: [MediaCollectionAggregateExchange]) throws -> (sourceMap: [UUID: Source], clipMap: [UUID: Clip]) {
         var sourceMap: [UUID: Source] = [:]
         var clipMap: [UUID: Clip] = [:]
         
@@ -104,6 +104,9 @@ struct ImportService {
             if let sources = mediaCollectionBundle.sources {
                 importSources(mediaCollection, sources, sourceGroupMap: sourceGroupMap, sourceMap: &sourceMap, clipMap: &clipMap)
             }
+            
+            let resequencer = CollectionResequencingService(context: context)
+            try resequencer.resequenceSourcesAndSourceGroups(for: mediaCollection)
         }
         
         return (sourceMap: sourceMap, clipMap: clipMap)

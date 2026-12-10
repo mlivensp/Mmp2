@@ -301,11 +301,14 @@ extension SourceEditView {
             return isValid
         }
         
+        // MARK: Save
         func save() throws -> Bool {
             guard validate() else {
                 throw AppError.attemptToSaveInvalidState("SourceEditViewModel")
             }
 
+            var reSequence = source.sortOrder != sortOrder
+            
             source.primitiveName = storedNameString
             source.name_normalized = storedNameString.normalizedForSearch
             source.sortOrder = sortOrder
@@ -314,25 +317,34 @@ extension SourceEditView {
             source.notes = notes.isEmpty ? nil : notes
             source.bpm = bpm
 
+            let sourceGroup = source.sourceGroup
+            
             // Resolve the group once.
             source.sourceGroup = storedSourceGroupString.isEmpty
                 ? nil
             : (sourceGroup ?? findOrCreateSourceGroup(name: storedSourceGroupString))
 
+            reSequence = reSequence || sourceGroup != source.sourceGroup
+            
             do {
                 if source.isNew {
-                    context.insert(source)            // media and playback come with it (cascade relationships)
+                    context.insert(source)            // playback come with it (cascade relationships)
                     source.mediaCollection = mediaCollection
                 }
                 
                 // Playback is now in the context, so submodels attach to a real parent.
                 try playbackVM.apply(to: source.playback, context: context)
                 try context.save()
+                if reSequence {
+                    let resequencer = CollectionResequencingService(context: context)
+                    try resequencer.resequenceSourcesAndSourceGroups(for: source.mediaCollection)
+                }
                 return true
             } catch {
                 context.rollback()                    // don't leave a half-saved source behind
                 throw error
             }
+            
         }
         
         private func findExistingSourceGroup(name: String, collection: MediaCollection, context: ModelContext) -> SourceGroup? {

@@ -29,6 +29,10 @@ struct CollectionEditForm: View {
                         TextField("", text: $vm.nameString)
                     }
                 }
+                
+                Section("Name Normalized") {
+                    Text(vm.mediaCollection.name_normalized)
+                }
 
                 Section("Notes") {
                     TextField("", text: $vm.notes)

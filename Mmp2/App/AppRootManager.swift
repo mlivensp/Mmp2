@@ -43,6 +43,8 @@ final class AppRootManager {
     var showExportCatalog = false
     var exportDocument: ExchangeDocument?
     
+    var errorMessage: String? = nil
+    
     enum AppRoot {
         case splash
         case home

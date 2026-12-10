@@ -5,13 +5,16 @@
 //  Created by Michael Livenspargar on 10/6/26.
 //
 
+import os
 import SwiftData
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct CollectionEditSourceListView: View {
     @Environment(AppRootManager.self) private var appRootManager
     
     @State fileprivate var selectedRow: CollectionRow?
+    @State fileprivate var isAddFolderPresented = false
     
     let vm: CollectionEditView.ViewModel
     let onEdit: (Source) -> Void
@@ -52,6 +55,9 @@ struct CollectionEditSourceListView: View {
                                                 .onTapGesture {
                                                     selectedRow = .group(group)
                                                 }
+                                            Spacer()
+                                            Text("\(row.sortOrder)")
+                                                .padding(.trailing, 8)
                                         }
                                         
                                         ForEach(
@@ -59,6 +65,7 @@ struct CollectionEditSourceListView: View {
                                         ) { source in
                                             HStack {
                                                 Text(source.primitiveName)
+                                                    .font(.title3)
                                                     .padding(.leading, 24)
                                                     .frame(maxWidth: .infinity, alignment: .leading)
                                                     .padding(4)
@@ -70,6 +77,9 @@ struct CollectionEditSourceListView: View {
                                                     .onTapGesture {
                                                         selectedRow = .groupedSource(source)
                                                     }
+                                                Spacer()
+                                                Text("\(source.sortOrder)")
+                                                    .padding(.trailing, 8)
                                             }
                                         }
                                     }
@@ -77,6 +87,7 @@ struct CollectionEditSourceListView: View {
                                 case .ungroupedSource(let source):
                                     HStack {
                                         Text(source.primitiveName)
+                                            .font(.title3)
                                             .padding(.leading, 4)
                                             .frame(maxWidth: .infinity, alignment: .leading)
                                             .padding(4)
@@ -88,6 +99,9 @@ struct CollectionEditSourceListView: View {
                                             .onTapGesture {
                                                 selectedRow = .ungroupedSource(source)
                                             }
+                                        Spacer()
+                                        Text("\(source.sortOrder)")
+                                            .padding(.trailing, 8)
                                     }
                                     
                                 case .groupedSource:
@@ -106,16 +120,37 @@ struct CollectionEditSourceListView: View {
                     .frame(width: 20)
                     .padding([.leading, .trailing], formPadding)
             }
+            .fileImporter(
+                isPresented: $isAddFolderPresented,
+                allowedContentTypes: [.folder],
+                allowsMultipleSelection: false) { result in
+                    switch result {
+                    case .success(let url):
+                        guard let url = url.first else { return }
+                        Task {
+                            do {
+                                try await vm.addSourcesInFolder(in: url)
+                            } catch {
+                                let message = "Error adding sources from folder: \(error.localizedDescription)"
+                                Log.filesystem.error("\(message)")
+                                appRootManager.errorMessage = message
+                            }
+                        }
+                    case .failure(let error):
+                        // TODO: handle error
+                        print(error.localizedDescription)
+                    }
+                }
         }
     }
 }
 
 private extension CollectionEditSourceListView {
-
+    
     var toolbar: some View {
-
+        
         VStack(spacing: 8) {
-
+            
             Button {
                 let sortOrder =
                 (vm.mediaCollection.sources.map(\.sortOrder).max() ?? 0) + 1
@@ -127,28 +162,34 @@ private extension CollectionEditSourceListView {
             } label: {
                 Image(systemName: "plus")
             }
-
+            
+            Button {
+                isAddFolderPresented = true
+            } label: {
+                Image(systemName: "folder.badge.plus")
+            }
+            
             Button {
                 guard let row = selectedRow else {
                     return
                 }
-
+                
                 self.selectedRow = vm.delete(row: row)
-
+                
             } label: {
                 Image(systemName: "trash")
             }
             .disabled(selectedRow == nil)
-
+            
             Divider()
-
+            
             Button {
                 guard let row = selectedRow else {
                     return
                 }
-
+                
                 vm.moveUp(row)
-
+                
             } label: {
                 Image(systemName: "arrow.up")
             }
@@ -156,14 +197,14 @@ private extension CollectionEditSourceListView {
                 selectedRow == nil ||
                 selectedRow == vm.topLevelRows.first
             )
-
+            
             Button {
                 guard let row = selectedRow else {
                     return
                 }
-
+                
                 vm.moveDown(row)
-
+                
             } label: {
                 Image(systemName: "arrow.down")
             }
@@ -171,7 +212,7 @@ private extension CollectionEditSourceListView {
                 selectedRow == nil ||
                 selectedRow == vm.topLevelRows.last
             )
-
+            
             Spacer()
         }
         .padding()

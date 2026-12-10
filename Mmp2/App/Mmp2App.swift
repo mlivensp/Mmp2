@@ -7,7 +7,7 @@
 
 import SwiftUI
 import SwiftData
-internal import UniformTypeIdentifiers
+import UniformTypeIdentifiers
 import os
 
 @main
@@ -18,7 +18,8 @@ struct Mmp2App: App {
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
         
         do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
+            let container = try ModelContainer(for: schema, configurations: [modelConfiguration])
+            return container
         } catch {
             fatalError("Could not create ModelContainer: \(error)")
         }
@@ -59,7 +60,7 @@ struct Mmp2App: App {
                                         url.stopAccessingSecurityScopedResource()
                                     }
                                     
-                                    try deleteAllData()
+                                    try modelContext.deleteAllData()
                                     let data = try Data(contentsOf: url)
                                     let importService = ImportService(context: modelContext)
                                     try importService.importFile(from: data)
@@ -121,7 +122,15 @@ struct Mmp2App: App {
                                         print("Failed to save file: \(error.localizedDescription)")
                                     }
                             }
-        }
+                            .alert("Error",
+                                   isPresented: Binding(
+                                       get: { appRootManager.errorMessage != nil },
+                                       set: { if !$0 { appRootManager.errorMessage = nil } }
+                                   )) {
+                                Button("OK") { }
+                            } message: {
+                                Text(appRootManager.errorMessage ?? "")
+                            }        }
         .modelContainer(Self.modelContainer)
         .environment(appRootManager)
         .commands {
@@ -131,13 +140,13 @@ struct Mmp2App: App {
         .defaultSize(width: 500, height: 500)
     }
     
-    private func deleteAllData() throws {
-//        try modelContext.delete(model: Version.self)
-        try modelContext.delete(model: Settings.self)
-        try modelContext.delete(model: MediaCollection.self)
-        try modelContext.delete(model: PlaylistGroup.self)
-        try modelContext.delete(model: Playlist.self)
-    }
+//    private func deleteAllData() throws {
+////        try modelContext.delete(model: Version.self)
+//        try modelContext.delete(model: Settings.self)
+//        try modelContext.delete(model: MediaCollection.self)
+//        try modelContext.delete(model: PlaylistGroup.self)
+//        try modelContext.delete(model: Playlist.self)
+//    }
     
     private func locateSources(using folderURL: URL) throws {
         let fetchDescriptor = FetchDescriptor<Source>(predicate: #Predicate { source in
@@ -202,6 +211,17 @@ struct MyCommands: Commands {
         CommandGroup(replacing: .saveItem) {
             Button("Locate Source Files...") {
                 appRootManager.showLocateSources = true
+            }
+        }
+        
+        CommandGroup(replacing: .printItem) {
+            Button("Clear Database") {
+                do {
+                    try context.deleteAllData()
+                } catch {
+                    appRootManager.errorMessage =
+                    "Failure clearing database: \(error.localizedDescription)"
+                }
             }
         }
         

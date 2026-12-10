@@ -9,11 +9,6 @@ import Foundation
 
 
 final class CollectionReorderingService {
-//    private let topLevelRows: [CollectionRow]
-//    
-//    init(topLevelRows: [CollectionRow]) {
-//        self.topLevelRows = topLevelRows
-//    }
     
     private func orderedTopLevelRows(topLevelRows: [CollectionRow]) -> [CollectionRow] {
         topLevelRows.sorted {
@@ -48,12 +43,6 @@ final class CollectionReorderingService {
             moveUngroupedSourceDown(source, topLevelRows: topLevelRows)
         }
     }
-//    
-//    private var orderedTopLevelRows: [CollectionRow] {
-//        topLevelRows.sorted {
-//            $0.sortOrder < $1.sortOrder
-//        }
-//    }
     
     private func moveUngroupedSourceUp(_ source: Source, topLevelRows: [CollectionRow]) {
 

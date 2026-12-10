@@ -5,10 +5,10 @@
 //  Created by Michael Livenspargar on 9/16/26.
 //
 
+import AVFoundation
 import Foundation
 
 extension URL {
-
     static func rebaseCrossPlatform(_ rawPath: String, on root: URL) -> URL? {
 
         // Normalize incoming path
@@ -82,5 +82,13 @@ extension URL {
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .folding(options: [.caseInsensitive, .diacriticInsensitive],
                      locale: .current)
+    }
+}
+
+extension URL {
+    func getDuration() async throws -> TimeInterval {
+        let asset = AVURLAsset(url: self)
+        let duration = try await asset.load(.duration)
+        return duration.seconds
     }
 }

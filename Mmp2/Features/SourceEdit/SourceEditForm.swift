@@ -8,7 +8,7 @@
 import Foundation
 import SwiftData
 import SwiftUI
-internal import UniformTypeIdentifiers
+import UniformTypeIdentifiers
 
 struct SourceEditForm: View {
     @Environment(AppRootManager.self) private var appRootManager
@@ -106,23 +106,6 @@ struct SourceEditForm: View {
                     }
                 }
 
-//                HStack {
-//                    Text("Group")
-//                    Picker("", selection: $vm.sourceGroup) {
-//                        Text("None").tag(nil as SourceGroup?)
-//                        
-//                        ForEach(vm.sourceGroups) { sourceGroup in
-//                            Text(sourceGroup.primitiveName)
-//                                .tag(sourceGroup)
-//                        }
-//                    }
-//                    .pickerStyle(.menu)   // This makes it behave like a dropdown
-//                }
-//                
-//                HStack {
-//                    Text("Or New Group")
-//                    TextField("", text: $vm.sourceGroupString)
-//                }
                 
                 HStack {
                     Text("Notes")

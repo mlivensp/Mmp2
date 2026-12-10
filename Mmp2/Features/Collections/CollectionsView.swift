@@ -7,7 +7,7 @@
 
 import SwiftData
 import SwiftUI
-internal import UniformTypeIdentifiers
+import UniformTypeIdentifiers
 
 struct CollectionsView: View {
     @Environment(AppRootManager.self) var appRootManager
@@ -44,7 +44,7 @@ struct CollectionsView: View {
                 ForEach(mediaCollections) { mediaCollection in
                     NavigationLink(value: DetailRoute.sources(mediaCollection)) {
                         Text(mediaCollection.primitiveName)
-                            .backgroundStyle(.green)
+                            .font(.title3)
                             .contextMenu {
                                 Button {
                                     appRootManager.editCollection(mediaCollection)

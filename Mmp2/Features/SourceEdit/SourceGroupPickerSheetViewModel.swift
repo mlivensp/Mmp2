@@ -24,16 +24,6 @@ extension SourceGroupPickerSheet {
         }
 
         func loadGroups() {
-//            let mediaCollectionId = sourceVM.mediaCollection.persistentModelID
-//            let descriptor = FetchDescriptor<SourceGroup>(
-//                predicate: #Predicate {
-//                    $0.mediaCollection.persistentModelID == mediaCollectionId
-//                }, sortBy: [
-//                    SortDescriptor(\.name_normalized),
-//                    SortDescriptor(\.primitiveName)
-//                ]
-//            )
-
             groups = sourceVM.mediaCollection.sourceGroups.sorted {
                 if $0.name_normalized == $1.name_normalized {
                     return $0.primitiveName < $1.primitiveName
@@ -41,19 +31,13 @@ extension SourceGroupPickerSheet {
                 
                 return $0.name_normalized < $1.name_normalized
             }
-//                (try? context.fetch(descriptor))
-//                ?? []
         }
 
-        func isAlreadyInGroup(
-            _ group: SourceGroup
-        ) -> Bool {
+        func isAlreadyInGroup(_ group: SourceGroup) -> Bool {
             sourceVM.sourceGroup?.id == group.id
         }
 
-        func addSourceToGroup(
-            _ group: SourceGroup
-        ) {
+        func addSourceToGroup(_ group: SourceGroup) {
             guard !isAlreadyInGroup(group) else {
                 return
             }
@@ -72,12 +56,9 @@ extension SourceGroupPickerSheet {
                 return
             }
 
-            let maxGroupSortOrder = sourceVM.mediaCollection.sourceGroups.map { $0.sortOrder }.max() ?? 1
-            let maxSourceSortOrder = sourceVM.mediaCollection.sources.map { $0.sortOrder }.max() ?? 1
-            let maxSortOrder = max(maxGroupSortOrder, maxSourceSortOrder)
             let group = SourceGroup(
                 name: name,
-                sortOrder: maxSortOrder + 1
+                sortOrder: sourceVM.source.sortOrder
             )
 
             sourceVM.mediaCollection.sourceGroups.append(group)

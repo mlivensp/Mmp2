@@ -1,0 +1,38 @@
+//
+//  CollectionResequencingService.swift
+//  Mmp2
+//
+//  Created by Michael Livenspargar on 12/10/26.
+//
+
+import Foundation
+import SwiftData
+
+struct CollectionResequencingService {
+    let context: ModelContext
+    
+    func resequenceSourcesAndSourceGroups(for mediaCollection: MediaCollection) throws {
+        let mediaCollectionVM = CollectionEditView.ViewModel(collection: mediaCollection, context: context)
+        let groupedSortedSources = mediaCollectionVM.topLevelRows
+        var sortOrder = 0
+        for row in groupedSortedSources {
+            switch row {
+            case .group(let group):
+                sortOrder += 1
+                group.sortOrder = sortOrder
+                for source in group.sources {
+                    sortOrder += 1
+                    source.sortOrder = sortOrder
+                }
+            case .groupedSource(let source):
+                sortOrder += 1
+                source.sortOrder = sortOrder
+            case .ungroupedSource(let source):
+                sortOrder += 1
+                source.sortOrder = sortOrder
+            }
+        }
+        
+        try context.save()
+    }
+}

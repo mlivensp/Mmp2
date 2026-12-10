@@ -9,12 +9,19 @@ import Foundation
 
 extension String {
     public var normalizedForSearch: String {
-//        let transformed = applyingTransform(
-//            StringTransform("Any-Latin; Latin-ASCII; Lower; [^[:Letter:][:Number:]] Remove"),
-//            reverse: false
-//        )
-        let transformed = applyingTransform(StringTransform("Any-Latin; Latin-ASCII; Lower; [:^Letter:] Remove"), reverse: false)
-        return transformed as String? ?? ""
+        guard let transformed = applyingTransform(
+            StringTransform("Any-Latin; Latin-ASCII; Lower; [^[:Letter:][:Number:]] Remove"),
+            reverse: false
+        ) else { return "" }
+        return transformed.spacedAfterNumbers
+    }
+    
+    var spacedAfterNumbers: String {
+        replacingOccurrences(
+            of: #"(\d+)(?=\S)"#,
+            with: "$1 ",
+            options: .regularExpression
+        )
     }
 
     public var durationAsSeconds: Double {

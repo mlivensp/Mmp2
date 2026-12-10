@@ -8,6 +8,7 @@
 import Foundation
 import os
 import SwiftData
+import UniformTypeIdentifiers
 
 extension CollectionEditView {
     @Observable
@@ -43,16 +44,16 @@ extension CollectionEditView {
             rows.append(contentsOf: groups.map(CollectionRow.group))
             
             rows.append(contentsOf:
-                sources
+                            sources
                 .filter { $0.sourceGroup == nil }
                 .map(CollectionRow.ungroupedSource)
             )
-
+            
             return rows.sorted {
                 $0.sortOrder < $1.sortOrder
             }
         }
-
+        
         var sources: [Source] {
             storedSources.sorted(by: {
                 if $0.effectiveSortOrder == $1.effectiveSortOrder {
@@ -62,17 +63,17 @@ extension CollectionEditView {
                 }
             } )
         }
-
+        
         func sources(in group: SourceGroup) -> [Source] {
             sources.filter { $0.sourceGroup == group }
                 .sorted { $0.sortOrder < $1.sortOrder }
         }
-
+        
         func beginAddingSource(_ source: Source, revision: UUID) {
             pendingSource = source
             pendingSourceRevision = revision
         }
-
+        
         func finishAddingSource(revision: UUID) {
             guard let source = pendingSource, let previousRevision = pendingSourceRevision else {
                 return
@@ -138,7 +139,7 @@ extension CollectionEditView {
                 nameError = message
             }
         }
-
+        
         var isValid: Bool {
             nameError == nil
         }
@@ -157,7 +158,13 @@ extension CollectionEditView {
             mediaCollection.name_normalized = storedNameString.normalizedForSearch
             mediaCollection.notes = notes.isEmpty ? nil : notes
             
+            if (mediaCollection.isNew) {
+                context.insert(mediaCollection)
+            }
+            
             try context.save()
+            let resequencer = CollectionResequencingService(context: context)
+            try resequencer.resequenceSourcesAndSourceGroups(for: mediaCollection)
             return true
         }
         
@@ -183,6 +190,81 @@ extension CollectionEditView {
         private func removeSource(_ source: Source) {
             if let index = storedSources.firstIndex(of: source) {
                 storedSources.remove(at: index)
+            }
+        }
+        
+        // MARK: Add Sources In Folder
+        func addSourcesInFolder(in url: URL) async throws {
+            let didAccess = url.startAccessingSecurityScopedResource()
+            
+            defer {
+                if didAccess {
+                    url.stopAccessingSecurityScopedResource()
+                }
+            }
+            
+            let fileURLs = try getFiles(from: url)
+            
+            var sortOrder = mediaCollection.sources.map{ $0.sortOrder }.max() ?? 0
+            sortOrder += 1
+            
+            for fileURL in fileURLs.sorted(by: { $0.path < $1.path }) {
+                try await addSource(from: fileURL, sortOrder: sortOrder)
+                sortOrder += 1
+            }
+        }
+        
+        private func getFiles(from url: URL) throws -> [URL] {
+            let urls = try FileManager.default.contentsOfDirectory(
+                at: url,
+                includingPropertiesForKeys: [.isRegularFileKey],
+                options: [.skipsHiddenFiles]
+            )
+
+            return try urls.filter { fileURL in
+                let values = try fileURL.resourceValues(forKeys: [.isRegularFileKey])
+                return values.isRegularFile == true && isLikelyMediaFile(fileURL)
+            }
+        }
+        
+        func isLikelyMediaFile(_ url: URL) -> Bool {
+            guard let type = UTType(filenameExtension: url.pathExtension) else {
+                return false
+            }
+
+            return true
+//            return type.conforms(to: .audio) ||
+//                   type.conforms(to: .movie) ||
+//                   type.conforms(to: .video)
+        }
+        
+        private func addSource(from url: URL, sortOrder: Int) async throws {
+            Log.persistence.notice("Adding source from folder: \(url.path)")
+            let didAccess = url.startAccessingSecurityScopedResource()
+            
+            defer {
+                if didAccess {
+                    url.stopAccessingSecurityScopedResource()
+                }
+            }
+            
+            let name = SourceNameBuilder.createSourceName(from: url.path)
+//            let bookmarkData: Data? = nil
+            let bookmarkData = try url.bookmarkData(
+                options: .withSecurityScope,
+                includingResourceValuesForKeys: nil,
+                relativeTo: nil
+            )
+            
+            do {
+                let duration = try await url.getDuration()
+                let playback = Playback.makeDraft(timesToPlay: 1)
+                playback.playbackConstant = PlaybackConstant.makeDraft()
+                var source = Source.makeDraft(name: name, sortOrder: sortOrder, path: url.path, bookmark: bookmarkData, duration: duration, pathIsValid: true, mediaCollection: mediaCollection, playback: playback)
+                mediaCollection.sources.append(source)
+                storedSources.append(source)
+            } catch {
+                Log.persistence.error("Adding source from folder failed. url: \(url)")
             }
         }
         
