@@ -10,11 +10,14 @@ import SwiftData
 
 struct SequencerFactory {
     static func createConstantStepSequencer(value: Float, bpm: Int?) -> StepSequencer {
-        let factor = Float(bpm ?? 100);
-        let intValue = Int(factor * value)
-        let generator = ConstantSequenceGenerator(value: intValue)
-        let rawSequence = generator.generateSequence()
-        let sequence = extendAndNormalizeSequence(sequence: rawSequence, repeatCount: 1, factor: factor)
+        let factor = Float(bpm ?? 100)
+        let sequence = [TempoStep(
+            tempo: value,
+            tempoIndex: 1,
+            tempoCount: 1,
+            sequenceIndex: 1,
+            sequenceOccurrence: 1
+        )]
         return StepSequencer(sequence: sequence, isBpm: bpm != nil, factor: factor, repeatIndefinitely: true)
     }
     

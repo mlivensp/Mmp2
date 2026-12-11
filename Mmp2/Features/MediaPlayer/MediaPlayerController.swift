@@ -45,9 +45,13 @@ final class MediaPlayerController {
     var playRate: Float {
         get { return sequencer?.current ?? 1 }
         set {
-            sequencer = SequencerFactory.createConstantStepSequencer(value: newValue, bpm: playableItem?.bpm)
-            player.defaultRate = sequencer?.current ?? 1
-            player.rate = player.defaultRate
+            let newSequencer = SequencerFactory.createConstantStepSequencer(value: newValue, bpm: playableItem?.bpm)
+            _ = newSequencer.next()
+            sequencer = newSequencer
+            if newValue != 0 {
+                player.defaultRate = newValue
+            }
+            player.rate = newValue
         }
     }
     
@@ -123,7 +127,7 @@ final class MediaPlayerController {
             .makeAsyncIterator()
         
         while !Task.isCancelled {
-            guard let rate = sequencer?.next() else {
+            guard sequencer?.next() != nil else {
                 player.pause()
                 return
             }
@@ -131,8 +135,11 @@ final class MediaPlayerController {
             
             await seekPlayer(player, to: startTime ?? .zero)
             if Task.isCancelled { return }
-            player.defaultRate = Float(rate)
-            player.rate = Float(rate)
+            guard let rate = sequencer?.current else { return }
+            if rate != 0 {
+                player.defaultRate = rate
+            }
+            player.rate = rate
             
             // Suspends until the clip end or media end is reached.
             guard await iterator.next() != nil else {
