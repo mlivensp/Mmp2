@@ -10,6 +10,7 @@ import SwiftUI
 struct PlaylistRow: View {
     let playlist: Playlist
     let onEdit: (Playlist) -> Void
+    let onDelete: (Playlist) -> Void
     
     var body: some View {
         Text(playlist.primitiveName)
@@ -18,6 +19,13 @@ struct PlaylistRow: View {
                 onEdit(playlist)
             } label: {
                 Label("Edit Playlist", systemImage: "pencil")
+            }
+            Button {
+                onDelete(playlist)
+//                collectionToDelete = mediaCollection
+//                isDeletingCollection = true
+            } label: {
+                Label("Delete Playlist", systemImage: "trash")
             }
         }
     }

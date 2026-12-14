@@ -10,6 +10,7 @@ import SwiftUI
 struct PlaylistSection: View {
     let wrapper: TopLevelPlaylist
     let onPlaylistTapped: (Playlist) -> Void
+    let onDelete: (Playlist) -> Void
     let appRootManager: AppRootManager
     
     var body: some View {
@@ -17,6 +18,8 @@ struct PlaylistSection: View {
         
         PlaylistRow(playlist: playlist) { p in
             appRootManager.editPlaylist(p)
+        } onDelete: { playlist in
+            onDelete(playlist)
         }
         .onTapGesture { onPlaylistTapped(playlist) }
     }

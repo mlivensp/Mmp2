@@ -17,6 +17,9 @@ struct PlaylistsList: View {
     @Query private var groupItems: [PlaylistGroupItem]
     
     let onPlaylistTapped: (Playlist) -> Void
+    
+    @State var playlistToDelete: Playlist?
+    @State var isDeletingPlaylist = false
 
     private var topLevelItems: [TopLevelPlaylistItem] {
         var items: [TopLevelPlaylistItem] = []
@@ -77,19 +80,46 @@ struct PlaylistsList: View {
                         PlaylistGroupSection(
                             wrapper: wrapper,
                             onPlaylistTapped: onPlaylistTapped,
+                            onDelete: onPlaylistDelete,
                             appRootManager: appRootManager)
                         .id("\(wrapper.id)-\(wrapper.playlists.count)")
                     case .playlist(let wrapper):
                         PlaylistSection(
                             wrapper: wrapper,
                             onPlaylistTapped: onPlaylistTapped,
+                            onDelete: onPlaylistDelete,
                             appRootManager: appRootManager)
                         .id("\(wrapper.id)-\(wrapper.playlist.id)")
                     }
                 }
             }
             .listStyle(.sidebar)
+            .alert(
+                "Delete Playlist",
+                isPresented: $isDeletingPlaylist) {
+                    Button("Delete", role: .destructive) {
+                        if let playlist = playlistToDelete {
+                            modelContext.delete(playlist)
+                            playlistToDelete = nil
+                        }
+                    }
+                    
+                    Button("Cancel", role: .cancel) {
+                        playlistToDelete = nil
+                    }
+                } message: {
+                    if let playlist = playlistToDelete {
+                        Text(
+                            "Delete \(playlist.primitiveName)? This cannot be undone."
+                        )
+                    }
+                }
         }
+    }
+    
+    private func onPlaylistDelete(_ playlist: Playlist) {
+        playlistToDelete = playlist
+        isDeletingPlaylist = true
     }
 }
 

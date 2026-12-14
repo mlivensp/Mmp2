@@ -10,6 +10,7 @@ import SwiftUI
 struct PlaylistGroupSection: View {
     let wrapper: TopLevelPlaylistGroup
     let onPlaylistTapped: (Playlist) -> Void
+    let onDelete: (Playlist) -> Void
     let appRootManager: AppRootManager
     
     var body: some View {
@@ -21,6 +22,7 @@ struct PlaylistGroupSection: View {
                 PlaylistSection(
                     wrapper: playlistWrapper,
                     onPlaylistTapped: onPlaylistTapped,
+                    onDelete: onDelete,
                     appRootManager: appRootManager
                 )
             }
