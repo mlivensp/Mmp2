@@ -85,6 +85,9 @@ extension CollectionEditView {
             pendingSourceRevision = nil
         }
         
+        func discardChanges() {
+        }
+        
         var nameString: String {
             get { storedNameString }
             set {
@@ -144,12 +147,17 @@ extension CollectionEditView {
             nameError == nil
         }
         
+        var isDirty: Bool {
+            storedNameString != mediaCollection.primitiveName
+            || notes != mediaCollection.notes
+        }
+        
         func validate() -> Bool {
             applyNameValidationResult(validateName(storedNameString))
             return isValid
         }
         
-        func save() throws -> Bool {
+        func save() throws {
             guard validate() else {
                 throw AppError.attemptToSaveInvalidState("CollectionEditViewModel")
             }
@@ -165,7 +173,6 @@ extension CollectionEditView {
             try context.save()
             let resequencer = CollectionResequencingService(context: context)
             try resequencer.resequenceSourcesAndSourceGroups(for: mediaCollection)
-            return true
         }
         
         func delete(row: CollectionRow) -> CollectionRow? {
@@ -232,10 +239,9 @@ extension CollectionEditView {
                 return false
             }
 
-            return true
-//            return type.conforms(to: .audio) ||
-//                   type.conforms(to: .movie) ||
-//                   type.conforms(to: .video)
+            return type.conforms(to: .audio) ||
+                   type.conforms(to: .movie) ||
+                   type.conforms(to: .video)
         }
         
         private func addSource(from url: URL, sortOrder: Int) async throws {
@@ -260,7 +266,7 @@ extension CollectionEditView {
                 let duration = try await url.getDuration()
                 let playback = Playback.makeDraft(timesToPlay: 1)
                 playback.playbackConstant = PlaybackConstant.makeDraft()
-                var source = Source.makeDraft(name: name, sortOrder: sortOrder, path: url.path, bookmark: bookmarkData, duration: duration, pathIsValid: true, mediaCollection: mediaCollection, playback: playback)
+                let source = Source.makeDraft(name: name, sortOrder: sortOrder, path: url.path, bookmark: bookmarkData, duration: duration, pathIsValid: true, mediaCollection: mediaCollection, playback: playback)
                 mediaCollection.sources.append(source)
                 storedSources.append(source)
             } catch {

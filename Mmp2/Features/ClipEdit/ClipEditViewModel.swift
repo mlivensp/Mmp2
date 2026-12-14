@@ -343,7 +343,13 @@ extension ClipEditView {
         }
 
         var isValid: Bool {
-            nameError == nil && bpmError == nil && startSecondsError == nil && endSecondsError == nil && firstMeasureError == nil && lastMeasureError == nil
+            nameError == nil
+            && bpmError == nil
+            && startSecondsError == nil
+            && endSecondsError == nil
+            && firstMeasureError == nil
+            && lastMeasureError == nil
+            && playbackVM.isValid
         }
         
         func validate() -> Bool {
@@ -364,8 +370,21 @@ extension ClipEditView {
             return isValid
         }
         
-        func save() throws -> Bool {
-            guard validate() else { return false }
+        var isDirty: Bool {
+            storedNameString != clip.primitiveName
+            || bpm != clip.bpm
+            || startSeconds.roundedTo2Places() != clip.startSeconds
+            || endSeconds.roundedTo2Places() != clip.endSeconds
+            || firstMeasure != clip.firstMeasure
+            || lastMeasure != clip.lastMeasure
+            || playbackVM.isDirty
+        }
+        
+        func discardChanges() {
+        }
+        
+        func save() throws {
+            guard validate() else { return }
 
             clip.primitiveName = name
             clip.name_normalized = name.normalizedForSearch
@@ -392,7 +411,6 @@ extension ClipEditView {
             try playbackVM.apply(to: clip.playback, context: context)
             try context.save()
             Log.persistence.notice("Clip successfully saved")
-            return true
         }
         
         func guardedConvertMeasuresToTimes(startMeasure: Int?, endMeasure: Int?, measure1Start: Double?, bpm: Int?) throws -> (start: Double, end: Double) {

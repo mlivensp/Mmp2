@@ -17,7 +17,8 @@ struct CollectionEditSourceListView: View {
     @State fileprivate var isAddFolderPresented = false
     
     let vm: CollectionEditView.ViewModel
-    let onEdit: (Source) -> Void
+    let onAddSource: (Source) -> Void
+    let onEditSource: (Source) -> Void
     
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -158,7 +159,7 @@ private extension CollectionEditSourceListView {
                 let newSource =
                 Source.makeDraft(sortOrder: sortOrder, mediaCollection: vm.mediaCollection)
                 
-                onEdit(newSource)
+                onAddSource(newSource)
             } label: {
                 Image(systemName: "plus")
             }
@@ -170,17 +171,21 @@ private extension CollectionEditSourceListView {
             }
             
             Button {
-                guard let row = selectedRow else {
+                guard let selectedRow else { return }
+                switch selectedRow {
+                case .group(_):
                     return
+                case .groupedSource(let source):
+                    onEditSource(source)
+                case .ungroupedSource(let source):
+                    onEditSource(source)
                 }
-                
-                self.selectedRow = vm.delete(row: row)
-                
             } label: {
-                Image(systemName: "trash")
+                Image(systemName: "pencil")
             }
             .disabled(selectedRow == nil)
-            
+            .padding(.top, 24)
+
             Divider()
             
             Button {
@@ -213,6 +218,19 @@ private extension CollectionEditSourceListView {
                 selectedRow == vm.topLevelRows.last
             )
             
+            Button {
+                guard let row = selectedRow else {
+                    return
+                }
+                
+                self.selectedRow = vm.delete(row: row)
+                
+            } label: {
+                Image(systemName: "trash")
+            }
+            .disabled(selectedRow == nil)
+            .padding(.top, 24)
+
             Spacer()
         }
         .padding()

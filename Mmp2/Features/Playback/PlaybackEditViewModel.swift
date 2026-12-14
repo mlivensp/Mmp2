@@ -26,8 +26,9 @@ final class PlaybackEditViewModel {
             sequencesVM.scaleRates(by: factor)
         }
     }
-    var context: ModelContext
     
+    var context: ModelContext
+    var playback: Playback
     var mode: PlaybackMode
     var constantVM: PlaybackConstantViewModel
     var progressionVM: PlaybackProgressionViewModel
@@ -36,6 +37,7 @@ final class PlaybackEditViewModel {
     var timesToPlayError: String? = nil
 
     init(playback: Playback, bpm: Int?, context: ModelContext) {
+        self.playback = playback
         self.timesToPlay = playback.timesToPlay
         self.bpm = bpm
         self.context = context
@@ -118,6 +120,31 @@ final class PlaybackEditViewModel {
     
     var isValid: Bool {
         timesToPlayError == nil
+        && {
+            switch mode {
+            case .constant:
+                constantVM.isValid
+            case .progression:
+                progressionVM.isValid
+            case .sequence:
+                sequencesVM.isValid
+            }
+        }()
+    }
+    
+    var isDirty: Bool {
+        timesToPlay != playback.timesToPlay
+        || {
+            switch mode {
+                
+            case .constant:
+                constantVM.isDirty
+            case .progression:
+                progressionVM.isDirty
+            case .sequence:
+                sequencesVM.isDirty
+            }
+        }()
     }
 
     func apply(to playback: Playback, context: ModelContext) throws {

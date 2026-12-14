@@ -7,6 +7,7 @@
 
 import SwiftData
 import SwiftUI
+import os
 
 struct CollectionEditForm: View {
     @Environment(AppRootManager.self) private var appRootManager
@@ -14,6 +15,8 @@ struct CollectionEditForm: View {
 
     @State private var vm: CollectionEditView.ViewModel
     
+    @State private var navigationGuard = NavigationGuard()
+
     init(collection: MediaCollection, context: ModelContext) {
         _vm = State(initialValue: CollectionEditView.ViewModel(collection: collection, context: context))
     }
@@ -41,15 +44,23 @@ struct CollectionEditForm: View {
             .padding(.bottom, 8)
             
             Divider()
+            
+            CollectionEditSourceListView(vm: vm) { source in
+                requestNavigation {
+                    vm.beginAddingSource(
+                        source,
+                        revision: appRootManager.sourcesListRevision
+                    )
 
-            CollectionEditSourceListView(
-                vm: vm
-            ) { source in
-                vm.beginAddingSource(source, revision: appRootManager.sourcesListRevision)
-                appRootManager.editSource(
-                    source,
-                    in: vm.mediaCollection
-                )
+                    appRootManager.editSource(
+                        source,
+                        in: vm.mediaCollection
+                    )
+                }
+            } onEditSource: { source in
+                requestNavigation {
+                    appRootManager.editSource(source, in: source.mediaCollection)
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.top, 8)
@@ -59,30 +70,49 @@ struct CollectionEditForm: View {
             HStack {
                 Spacer()
 
-                Button("Cancel") {
-                    dismiss()
-                }
-
-                Button("Done") {
-                    do {
-                        if try vm.save() {
+                Button("Cancel", role: .cancel) {
+                    navigationGuard.requestCancel(
+                        isDirty: vm.isDirty || vm.mediaCollection.isNew,
+                        discard: {
+                            vm.discardChanges()
+                        },
+                        navigate: {
                             dismiss()
                         }
-                    } catch {
-                        let _ = print(error.localizedDescription)
-                        // TODO: notify user
+                    )
+                }
+                Button("Done") {
+                    requestNavigation {
+                        dismiss()
                     }
                 }
                 .buttonStyle(.borderedProminent)
             }
             .padding()
         }
+        .navigationGuard(navigationGuard)
         .onAppear {
             vm.finishAddingSource(revision: appRootManager.sourcesListRevision)
         }
         .onChange(of: appRootManager.sourcesListRevision) {
             vm.finishAddingSource(revision: appRootManager.sourcesListRevision)
         }
+    }
+    
+    private func requestNavigation(
+        _ navigate: @escaping () -> Void
+    ) {
+        navigationGuard.requestNavigation(
+            isDirty: vm.isDirty || vm.mediaCollection.isNew,
+            isValid: vm.isValid,
+            save: {
+                try vm.save()
+            },
+            discard: {
+                vm.discardChanges()
+            },
+            navigate: navigate
+        )
     }
 }
 

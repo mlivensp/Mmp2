@@ -5,13 +5,15 @@
 
 import SwiftData
 import SwiftUI
+import os
 
 struct ClipEditForm: View {
     @Environment(AppRootManager.self) private var appRootManager
     @Environment(\.dismiss) private var dismiss
     
     @State private var vm: ClipEditView.ViewModel
-    
+    @State private var navigationGuard = NavigationGuard()
+
     init(clip: Clip, source: Source, context: ModelContext) {
         _vm = State(initialValue: ClipEditView.ViewModel(clip: clip, source: source, context: context))
     }
@@ -130,20 +132,22 @@ struct ClipEditForm: View {
                 Section {
                     HStack {
                         Spacer()
-                        
-                        Button("Cancel") {
-                            exit()
-                        }
-                        .foregroundColor(.secondary)
 
-                        Button("Done") {
-                            do {
-                                if try vm.save() {
+                        Button("Cancel", role: .cancel) {
+                            navigationGuard.requestCancel(
+                                isDirty: vm.isDirty || vm.clip.isNew,
+                                discard: {
+                                    vm.discardChanges()
+                                },
+                                navigate: {
                                     exit()
                                 }
-                            } catch {
-                                let _ = print(error.localizedDescription)
-                                // TODO: notify user
+                            )
+                        }
+                        
+                        Button("Done") {
+                            requestNavigation {
+                                exit()
                             }
                         }
                         .buttonStyle(.borderedProminent)
@@ -151,7 +155,9 @@ struct ClipEditForm: View {
                 }
             }
         }
+        .navigationGuard(navigationGuard)
     }
+    
     /// Leaves the editor, whichever way we got here.
     private func exit() {
         if appRootManager.currentRoot == .clipEdit {
@@ -163,6 +169,22 @@ struct ClipEditForm: View {
             appRootManager.selectedCategory = .collections
             dismiss() // keep this if you were already calling it there
         }
+    }
+    
+    private func requestNavigation(
+        _ navigate: @escaping () -> Void
+    ) {
+        navigationGuard.requestNavigation(
+            isDirty: vm.isDirty || vm.clip.isNew,
+            isValid: vm.isValid,
+            save: {
+                try vm.save()
+            },
+            discard: {
+                vm.discardChanges()
+            },
+            navigate: navigate
+        )
     }
 }
 

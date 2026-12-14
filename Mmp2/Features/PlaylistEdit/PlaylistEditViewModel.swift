@@ -147,7 +147,22 @@ extension PlaylistEditView {
         }
         
         var isValid: Bool {
-            nameError == nil && defaultDelayError == nil && timesToRepeatError == nil
+            nameError == nil
+            && defaultDelayError == nil
+            && timesToRepeatError == nil
+            && playlistItems.reduce(true) { isValid, playlistItemVM in
+                isValid && playlistItemVM.isValid
+            }
+        }
+        
+        var isDirty: Bool {
+            storedNameString != playlist.primitiveName
+            || defaultDelay != playlist.defaultSecondsToDelay
+            || timesToRepeat != playlist.timesToPlay
+            || shuffle != playlist.shuffle
+            || playlistItems.reduce(false) { result, playlistItemVM in
+                result || playlistItemVM.isDirty
+            }
         }
         
         func validate() -> Bool {
@@ -222,8 +237,14 @@ extension PlaylistEditView {
             }
         }
         
-        func save() throws -> Bool {
-            guard validate() else { return false }
+        func discardChanges() {
+            playlistItems.forEach {
+                $0.discardChanges()
+            }
+        }
+        
+        func save() throws {
+            guard validate() else { return }
             
             playlist.primitiveName = name
             playlist.name_normalized = name.normalizedForSearch
@@ -235,7 +256,6 @@ extension PlaylistEditView {
             try updatePlaylistItems()
             
             try context.save()
-            return true
         }
         
         // MARK: move playlist items

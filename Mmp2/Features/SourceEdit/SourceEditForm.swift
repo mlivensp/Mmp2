@@ -17,6 +17,7 @@ struct SourceEditForm: View {
     @State private var vm: SourceEditView.ViewModel
     @State private var presentSourcePicker = false
     @State private var showingAddGroupSheet = false
+    @State private var navigationGuard = NavigationGuard()
 
     init(source: Source, collection: MediaCollection, context: ModelContext) {
         _vm = State(initialValue: SourceEditView.ViewModel(source: source, collection: collection, context: context))
@@ -54,18 +55,6 @@ struct SourceEditForm: View {
                     HStack {
                         Text("BPM")
                         TextField("", text: $vm.bpmString)
-                            .frame(width: numericFieldWidth)
-                            .multilineTextAlignment(.trailing)
-                    }
-                }
-                
-                ErrorFieldContainer(
-                    hasError: vm.sortOrderError != nil,
-                    errorMessage: vm.sortOrderError
-                ) {
-                    HStack {
-                        Text("Sort Order")
-                        TextField("", text: $vm.sortOrderString)
                             .frame(width: numericFieldWidth)
                             .multilineTextAlignment(.trailing)
                     }
@@ -120,20 +109,20 @@ struct SourceEditForm: View {
                     HStack {
                         Spacer()
                         
-                        Button("Cancel") {
-                            dismiss()
-                        }
-                        .foregroundColor(.secondary)
-
-                        Button("Done") {
-                            do {
-                                if try vm.save() {
-                                    appRootManager.sourcesListRevision = UUID()
+                        Button("Cancel", role: .cancel) {
+                            navigationGuard.requestCancel(
+                                isDirty: vm.isDirty || vm.mediaCollection.isNew,
+                                discard: {
+                                    vm.discardChanges()
+                                },
+                                navigate: {
                                     dismiss()
                                 }
-                            } catch {
-                                let _ = print(error.localizedDescription)
-                                // TODO: notify user
+                            )
+                        }
+                        Button("Done") {
+                            requestNavigation {
+                                dismiss()
                             }
                         }
                         .buttonStyle(.borderedProminent)
@@ -173,6 +162,23 @@ struct SourceEditForm: View {
                 }
             }
         }
+        .navigationGuard(navigationGuard)
+    }
+    
+    private func requestNavigation(
+        _ navigate: @escaping () -> Void
+    ) {
+        navigationGuard.requestNavigation(
+            isDirty: vm.isDirty || vm.source.isNew,
+            isValid: vm.isValid,
+            save: {
+                try vm.save()
+            },
+            discard: {
+                vm.discardChanges()
+            },
+            navigate: navigate
+        )
     }
 }
 

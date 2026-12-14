@@ -9,6 +9,11 @@ import Foundation
 
 @Observable
 final class PlaybackProgressionViewModel {
+    let originalStart: Int
+    let originalIncrement: Int
+    let originalMax: Int
+    let originalTimesToPlayEach: Int
+    
     var start: Int
     private var preciseStart: Double
     var increment: Int
@@ -31,6 +36,11 @@ final class PlaybackProgressionViewModel {
     }
 
     init(start: Int, increment: Int, max: Int, timesToPlayEach: Int) {
+        self.originalStart = start
+        self.originalIncrement = increment
+        self.originalMax = max
+        self.originalTimesToPlayEach = timesToPlayEach
+        
         self.start = start
         self.preciseStart = Double(start)
         self.increment = increment
@@ -231,7 +241,17 @@ final class PlaybackProgressionViewModel {
     }
     
     var isValid: Bool {
-        startError == nil && incrementError == nil && maxError == nil && timesToPlayEachError == nil
+        startError == nil
+        && incrementError == nil
+        && maxError == nil
+        && timesToPlayEachError == nil
+    }
+    
+    var isDirty: Bool {
+        start != originalStart
+        || increment != originalIncrement
+        || max != originalMax
+        || timesToPlayEach != originalTimesToPlayEach
     }
 
     func validate() {

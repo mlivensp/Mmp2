@@ -1,6 +1,7 @@
 import Foundation
 import AVFoundation
 import SwiftData
+import os
 
 @MainActor @Observable
 final class MediaPlayerController {
@@ -11,11 +12,31 @@ final class MediaPlayerController {
     
     private var playbackTask: Task<Void, Never>?
     private let playHistoryService: PlayHistoryService
-    
+
+    private var timeObserverToken: Any?
+
     init(modelContext: ModelContext) {
         playHistoryService = PlayHistoryService(modelContainer: modelContext.container)
     }
-    // MARK: - Loading
+
+    func startObserving(_ player: AVPlayer) {
+        let interval = CMTime(seconds: 0.1, preferredTimescale: 600)
+
+        timeObserverToken = player.addPeriodicTimeObserver(
+            forInterval: interval,
+            queue: .main
+        ) { time in
+            let position = time.seconds
+            Log.playback.notice("Position: \(position)")
+        }
+    }
+
+    func stopObserving(_ player: AVPlayer) {
+        if let token = timeObserverToken {
+            player.removeTimeObserver(token)
+            timeObserverToken = nil
+        }
+    }    // MARK: - Loading
 
     func load(_ playableItem: PlayableItem, forPlaylist: Bool = false) throws {
         stop()
@@ -99,12 +120,16 @@ final class MediaPlayerController {
             }
         
         playbackTask = Task {
+            Log.playback.notice("Starting playback at \(self.playableItem?.start ?? 0) seconds")
+//            timeObserverToken = startObserving(player)
             await playVideoLoop(player, startAt: playableItem?.start)
+            Log.playback.notice("Position after playVideoLoop: \(self.position)")
             if !Task.isCancelled { continuation() }
         }
     }
     
     func stop() {
+//        stopObserving(player)
         playbackTask?.cancel()
         playbackTask = nil
         player.pause()
@@ -122,6 +147,16 @@ final class MediaPlayerController {
         }
         
         guard let item = player.currentItem else { return }
+        
+        // Wait for the item to be ready.
+        while item.status == .unknown {
+            try? await Task.sleep(for: .milliseconds(50))
+
+            if Task.isCancelled {
+                return
+            }
+        }
+
         let iterator = NotificationCenter.default
             .notifications(named: .AVPlayerItemDidPlayToEndTime, object: item)
             .makeAsyncIterator()
@@ -132,8 +167,7 @@ final class MediaPlayerController {
                 return
             }
             
-            
-            await seekPlayer(player, to: startTime ?? .zero)
+            let _ = await seekPlayer(player, to: startTime ?? .zero)
             if Task.isCancelled { return }
             guard let rate = sequencer?.current else { return }
             if rate != 0 {
@@ -148,11 +182,14 @@ final class MediaPlayerController {
         }
     }
     
-    private func seekPlayer(_ player: AVPlayer, to time: CMTime) async {
+    private func seekPlayer(_ player: AVPlayer, to time: CMTime) async -> Bool {
         await withCheckedContinuation { continuation in
-            player.seek(to: time) { _ in
-                continuation.resume()
+            player.seek(
+                to: time,
+                toleranceBefore: .zero,
+                toleranceAfter: .zero
+            ) { finished in
+                continuation.resume(returning: finished)
             }
         }
-    }
-}
+    }}

@@ -18,21 +18,24 @@ extension SourceEditView {
         var playbackVM: PlaybackEditViewModel
 
         internal var bpm: Int?
-        internal var sortOrder: Int
+//        internal var sortOrder: Int
         internal var measure1Start: Double?
         internal var isFavorite: Bool
         internal var notes: String
 
         internal var storedNameString: String
         private var storedBpmString: String
-        private var storedSortOrderString: String
+//        private var storedSortOrderString: String
         private var storedMeasure1StartString: String
         private var storedSourceGroupString: String
         private var storedSourceGroup: SourceGroup?
+        private var storedPathString: String
+        private var storedBookmarkData: Data?
+        private var storedPathIsValid: Bool
 
         var nameError: String?
         var bpmError: String?
-        var sortOrderError: String?
+//        var sortOrderError: String?
         var measure1StartError: String?
         var groupError: String?
         
@@ -52,8 +55,8 @@ extension SourceEditView {
                 self.storedBpmString = ""
             }
             
-            self.sortOrder = source.sortOrder
-            self.storedSortOrderString = String(source.sortOrder)
+//            self.sortOrder = source.sortOrder
+//            self.storedSortOrderString = String(source.sortOrder)
             
             self.measure1Start = source.measure1Start
             
@@ -73,23 +76,24 @@ extension SourceEditView {
             }
             
             self.notes = source.notes ?? ""
+            self.storedPathString = source.path ?? ""
+            self.storedPathIsValid = source.pathIsValid
             _ = validate()
         }
         
         var mediaPath: String {
-            get { source.path ?? "" }
+            get { storedPathString }
             set {
-                source.path = newValue
-                
-                if name.isEmpty {
-                    name = SourceNameBuilder.createSourceName(from: newValue)
-                }
+                storedPathString = newValue
+                storedPathIsValid = true
+                // TODO: we could ask the user if they want the name overwritten
+                name = SourceNameBuilder.createSourceName(from: newValue)
             }
         }
         
         var bookmarkData: Data? {
-            get { source.bookmark }
-            set { source.bookmark = newValue }
+            get { storedBookmarkData }
+            set { storedBookmarkData = newValue }
         }
         
         var sourceGroups: [SourceGroup] {
@@ -119,16 +123,7 @@ extension SourceEditView {
                 applyBpmValidationResult(result)
             }
         }
-        
-        var sortOrderString: String {
-            get { storedSortOrderString }
-            set {
-                storedSortOrderString = newValue
-                let result = validateSortOrder(storedSortOrderString)
-                applySortOrderValidationResult(result)
-            }
-        }
-        
+
         var measure1StartString: String {
             get { storedMeasure1StartString }
             set {
@@ -224,18 +219,6 @@ extension SourceEditView {
             return .failure("BPM must be a valid whole number.")
         }
         
-        fileprivate func validateSortOrder(_ text: String) -> ValidationResult<Int> {
-            if text.isEmpty {
-                return .failure("Sort Order is a required field.")
-            } else {
-                if let sortOrderValue = Int(text) {
-                    return .success(sortOrderValue)
-                }
-            }
-            
-            return .failure("Sort Order must be a number >= 0.")
-        }
-        
         fileprivate func validateMeasure1Start(_ text: String) -> ValidationResult<Double?> {
             if text.isEmpty {
                 return .success(nil)
@@ -268,17 +251,7 @@ extension SourceEditView {
                 bpmError = message
             }
         }
-        
-        private func applySortOrderValidationResult(_ result: ValidationResult<Int>) {
-            switch result {
-            case .success(let value):
-                sortOrderError = nil
-                sortOrder = value
-            case.failure(let message):
-                sortOrderError = message
-            }
-        }
-        
+
         private func applyMeasure1StartValidationResult(_ result: ValidationResult<Double?>) {
             switch result {
             case .success(let value):
@@ -290,32 +263,47 @@ extension SourceEditView {
         }
         
         var isValid: Bool {
-            nameError == nil && bpmError == nil && sortOrderError == nil && measure1StartError == nil
+            nameError == nil
+            && bpmError == nil
+            && measure1StartError == nil
+            && playbackVM.isValid
         }
         
         func validate() -> Bool {
             applyNameValidationResult(validateName(storedNameString))
             applyBpmValidationResult(validateBpm(storedBpmString))
-            applySortOrderValidationResult(validateSortOrder(storedSortOrderString))
             applyMeasure1StartValidationResult(validateMeasure1Start(storedMeasure1StartString))
             return isValid
         }
         
+        var isDirty: Bool {
+            storedNameString != source.primitiveName
+            || bpm != source.bpm
+            || measure1Start != source.measure1Start
+            || storedSourceGroupString != (source.sourceGroup?.primitiveName)
+            || notes != source.notes
+            || storedPathString != source.path
+            || playbackVM.isDirty
+        }
+        
+        func discardChanges() {
+        }
+        
         // MARK: Save
-        func save() throws -> Bool {
+        func save() throws {
             guard validate() else {
                 throw AppError.attemptToSaveInvalidState("SourceEditViewModel")
             }
-
-            var reSequence = source.sortOrder != sortOrder
             
             source.primitiveName = storedNameString
             source.name_normalized = storedNameString.normalizedForSearch
-            source.sortOrder = sortOrder
             source.measure1Start = measure1Start
             source.isFavorite = isFavorite
             source.notes = notes.isEmpty ? nil : notes
             source.bpm = bpm
+            source.path = storedPathString.isEmpty ? nil : storedPathString
+            source.pathIsValid = storedPathIsValid
+            source.bookmark = storedBookmarkData
 
             let sourceGroup = source.sourceGroup
             
@@ -324,7 +312,7 @@ extension SourceEditView {
                 ? nil
             : (sourceGroup ?? findOrCreateSourceGroup(name: storedSourceGroupString))
 
-            reSequence = reSequence || sourceGroup != source.sourceGroup
+            let reSequence = (sourceGroup != source.sourceGroup)
             
             do {
                 if source.isNew {
@@ -339,7 +327,6 @@ extension SourceEditView {
                     let resequencer = CollectionResequencingService(context: context)
                     try resequencer.resequenceSourcesAndSourceGroups(for: source.mediaCollection)
                 }
-                return true
             } catch {
                 context.rollback()                    // don't leave a half-saved source behind
                 throw error

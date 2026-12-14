@@ -128,7 +128,16 @@ final class PlaylistItemViewModel: Identifiable {
     }
     
     var isValid: Bool {
-        secondsToDelayError == nil 
+        secondsToDelayError == nil
+        && playbackVM.isValid
+    }
+    
+    var isDirty: Bool {
+        secondsToDelay != playlistItem.secondsToDelayOverride
+        || playbackVM.isDirty
+    }
+    
+    func discardChanges() {
     }
     
     func apply(to playlistItem: PlaylistItem, context: ModelContext) throws {

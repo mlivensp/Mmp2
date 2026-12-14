@@ -9,6 +9,7 @@ import Foundation
 
 @Observable
 final class PlaybackConstantViewModel {
+    private let originalValue: Int
     private var value: Int
     private var preciseValue: Double
 
@@ -17,6 +18,7 @@ final class PlaybackConstantViewModel {
     var valueError: String? = nil
     
     init(value: Int) {
+        self.originalValue = value
         self.value = value
         self.preciseValue = Double(value)
         
@@ -97,6 +99,10 @@ final class PlaybackConstantViewModel {
     
     var isValid: Bool {
         valueError == nil 
+    }
+    
+    var isDirty: Bool {
+        value != originalValue
     }
     
     func apply(to playbackConstant: PlaybackConstant) throws {

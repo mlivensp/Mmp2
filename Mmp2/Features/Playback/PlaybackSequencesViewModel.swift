@@ -11,13 +11,16 @@ import SwiftData
 
 @Observable
 final class PlaybackSequencesViewModel {
+    let originalSequences: [PlaybackSequence]
     var sequenceVMs: [PlaybackSequenceViewModel]
     var tableRevision = 0
     
     init(sequences: [PlaybackSequence]) {
-        self.sequenceVMs = sequences
+        let sortedSequences = sequences
             .sorted { $0.playOrder < $1.playOrder }
+        self.sequenceVMs = sortedSequences
             .map { PlaybackSequenceViewModel(sequence: $0) }
+        originalSequences = sortedSequences
     }
     
     static func draft() -> PlaybackSequencesViewModel {
@@ -93,6 +96,10 @@ final class PlaybackSequencesViewModel {
         sequenceVMs.reduce(true) {
             $0 && $1.isValid
         }
+    }
+    
+    var isDirty: Bool {
+        sequenceVMs.map { $0.sequence } != originalSequences
     }
 
     func validate() {

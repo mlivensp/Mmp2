@@ -18,3 +18,15 @@ extension View {
         )
     }
 }
+
+extension View {
+    func navigationGuard(
+        _ guardState: NavigationGuard
+    ) -> some View {
+        modifier(
+            NavigationGuardModifier(
+                guardState: guardState
+            )
+        )
+    }
+}

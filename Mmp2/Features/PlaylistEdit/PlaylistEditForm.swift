@@ -21,7 +21,8 @@ struct PlaylistEditForm: View {
     @State private var showingDeleteMembershipConfirmation = false
     @State private var showingPlaylistItemEditSheet = false
     @State private var editingPlaylistItem: PlaylistItemViewModel?
-    
+    @State private var navigationGuard = NavigationGuard()
+
     init(playlist: Playlist, context: ModelContext) {
         _vm = State(initialValue: PlaylistEditView.ViewModel(playlist: playlist, context: context))
     }
@@ -174,19 +175,20 @@ struct PlaylistEditForm: View {
             HStack {
                 Spacer()
                 
-                Button("Cancel") {
-                    dismiss()
-                }
-                .foregroundColor(.secondary)
-                
-                Button("Done") {
-                    do {
-                        if try vm.save() {
+                Button("Cancel", role: .cancel) {
+                    navigationGuard.requestCancel(
+                        isDirty: vm.isDirty || vm.playlist.isNew,
+                        discard: {
+                            vm.discardChanges()
+                        },
+                        navigate: {
                             dismiss()
                         }
-                    } catch {
-                        let _ = print(error.localizedDescription)
-                        // TODO: notify user
+                    )
+                }
+                Button("Done") {
+                    requestNavigation {
+                        dismiss()
                     }
                 }
                 .buttonStyle(.borderedProminent)
@@ -194,6 +196,7 @@ struct PlaylistEditForm: View {
             .padding()
         }
         .padding([.leading, .trailing], formPadding)
+        .navigationGuard(navigationGuard)
         .sheet(isPresented: $showingAddItemSheet) {
             PlaylistItemPickerSheet(playlistVM: vm)
         }
@@ -276,6 +279,22 @@ private extension PlaylistEditForm {
             Spacer()
         }
         .padding()
+    }
+    
+    private func requestNavigation(
+        _ navigate: @escaping () -> Void
+    ) {
+        navigationGuard.requestNavigation(
+            isDirty: vm.isDirty || vm.playlist.isNew,
+            isValid: vm.isValid,
+            save: {
+                try vm.save()
+            },
+            discard: {
+                vm.discardChanges()
+            },
+            navigate: navigate
+        )
     }
 }
 

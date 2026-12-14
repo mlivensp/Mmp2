@@ -28,7 +28,9 @@ struct CollectionsView: View {
                     .fontWeight(.semibold)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.leading, formPadding)
+                
                 Spacer()
+                
                 Button {
                     let mediaCollection = MediaCollection.makeDraft();
                     appRootManager.editCollection(mediaCollection)
