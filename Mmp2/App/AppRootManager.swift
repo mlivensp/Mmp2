@@ -113,4 +113,8 @@ final class AppRootManager {
         selectedPlaylist = playlist
         currentRoot = .playlistPlayer
     }
+    
+    func sourcesDidChange() {
+        sourcesListRevision = UUID()
+    }
 }

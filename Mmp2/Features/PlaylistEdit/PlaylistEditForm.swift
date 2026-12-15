@@ -196,6 +196,24 @@ struct PlaylistEditForm: View {
             .padding()
         }
         .padding([.leading, .trailing], formPadding)
+        .navigationBarBackButtonHidden(true)
+        .toolbar {
+            ToolbarItem(placement: .navigation) {
+                Button {
+                    navigationGuard.requestCancel(
+                        isDirty: vm.isDirty || vm.playlist.isNew,
+                        discard: {
+                            vm.discardChanges()
+                        },
+                        navigate: {
+                            dismiss()
+                        }
+                    )
+                } label: {
+                    Label("Back", systemImage: "chevron.left")
+                }
+            }
+        }
         .navigationGuard(navigationGuard)
         .sheet(isPresented: $showingAddItemSheet) {
             PlaylistItemPickerSheet(playlistVM: vm)
@@ -229,23 +247,27 @@ private extension PlaylistEditForm {
             } label: {
                 Image(systemName: "pencil")
             }
+            .padding(.top, 16)
            .disabled(selectedPlaylistItem == nil)
 
             Button {
-                guard let row = selectedPlaylistItem else {
-                    return
-                }
+                guard let playlistItemVM = selectedPlaylistItem else { return }
                 
-                if let index = vm.playlistItems.firstIndex(where: { $0.id == row.id }) {
-                    vm.playlistItems.remove(at: index)
+                if let source = playlistItemVM.playlistItem.source {
+                    requestNavigation {
+                        appRootManager.play(source: source)
+                    }
+                } else if let clip = playlistItemVM.playlistItem.clip {
+                    requestNavigation {
+                        appRootManager.play(clip: clip)
+                    }
                 }
             } label: {
-                Image(systemName: "trash")
+                Image(systemName: "play")
             }
+            .padding(.top, 24)
             .disabled(selectedPlaylistItem == nil)
-            
-            Divider()
-            
+
             Button {
                 guard let row = selectedPlaylistItem else {
                     return
@@ -256,9 +278,10 @@ private extension PlaylistEditForm {
             } label: {
                 Image(systemName: "arrow.up")
             }
+            .padding(.top, 16)
             .disabled(
                 selectedPlaylistItem == nil
-                || selectedPlaylistItem?.playlistItem == vm.playlistItems.first?.playlistItem
+                || selectedPlaylistItem?.id == vm.playlistItems.first?.id
             )
             
             Button {
@@ -273,8 +296,23 @@ private extension PlaylistEditForm {
             }
             .disabled(
                 selectedPlaylistItem == nil
-                || selectedPlaylistItem?.playlistItem == vm.playlistItems.last?.playlistItem
+                || selectedPlaylistItem?.id == vm.playlistItems.last?.id
             )
+            
+
+            Button {
+                guard let row = selectedPlaylistItem else {
+                    return
+                }
+                
+                if let index = vm.playlistItems.firstIndex(where: { $0.id == row.id }) {
+                    vm.playlistItems.remove(at: index)
+                }
+            } label: {
+                Image(systemName: "trash")
+            }
+            .disabled(selectedPlaylistItem == nil)
+            .padding(.top, 24)
             
             Spacer()
         }

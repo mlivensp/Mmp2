@@ -19,6 +19,7 @@ struct CollectionEditSourceListView: View {
     let vm: CollectionEditView.ViewModel
     let onAddSource: (Source) -> Void
     let onEditSource: (Source) -> Void
+    let onPlaySource: (Source) -> Void
     
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -56,9 +57,6 @@ struct CollectionEditSourceListView: View {
                                                 .onTapGesture {
                                                     selectedRow = .group(group)
                                                 }
-                                            Spacer()
-                                            Text("\(row.sortOrder)")
-                                                .padding(.trailing, 8)
                                         }
                                         
                                         ForEach(
@@ -78,9 +76,6 @@ struct CollectionEditSourceListView: View {
                                                     .onTapGesture {
                                                         selectedRow = .groupedSource(source)
                                                     }
-                                                Spacer()
-                                                Text("\(source.sortOrder)")
-                                                    .padding(.trailing, 8)
                                             }
                                         }
                                     }
@@ -100,9 +95,6 @@ struct CollectionEditSourceListView: View {
                                             .onTapGesture {
                                                 selectedRow = .ungroupedSource(source)
                                             }
-                                        Spacer()
-                                        Text("\(source.sortOrder)")
-                                            .padding(.trailing, 8)
                                     }
                                     
                                 case .groupedSource:
@@ -183,11 +175,26 @@ private extension CollectionEditSourceListView {
             } label: {
                 Image(systemName: "pencil")
             }
-            .disabled(selectedRow == nil)
             .padding(.top, 24)
+            .disabled(selectedRow == nil)
 
-            Divider()
-            
+            Button {
+                guard let row = selectedRow else { return }
+                switch row {
+                    
+                case .group(_):
+                    return
+                case .groupedSource(let source):
+                    onPlaySource(source)
+                case .ungroupedSource(let source):
+                    onPlaySource(source)
+                }
+            } label: {
+                Image(systemName: "play")
+            }
+            .padding(.top, 24)
+            .disabled(selectedRow == nil)
+
             Button {
                 guard let row = selectedRow else {
                     return
@@ -198,11 +205,12 @@ private extension CollectionEditSourceListView {
             } label: {
                 Image(systemName: "arrow.up")
             }
+            .padding(.top, 16)
             .disabled(
                 selectedRow == nil ||
                 selectedRow == vm.topLevelRows.first
             )
-            
+
             Button {
                 guard let row = selectedRow else {
                     return

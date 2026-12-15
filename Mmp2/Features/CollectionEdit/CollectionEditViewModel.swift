@@ -11,6 +11,7 @@ import SwiftData
 import UniformTypeIdentifiers
 
 extension CollectionEditView {
+    @MainActor
     @Observable
     final class ViewModel {
         let mediaCollection: MediaCollection
@@ -148,8 +149,10 @@ extension CollectionEditView {
         }
         
         var isDirty: Bool {
-            storedNameString != mediaCollection.primitiveName
-            || notes != mediaCollection.notes
+            let isDirty = storedNameString != mediaCollection.primitiveName
+            || (notes.isEmpty ? mediaCollection.notes != nil : notes != mediaCollection.notes)
+            Log.ui.notice("collectionEditViewModel.isDirty = \(isDirty)")
+            return isDirty
         }
         
         func validate() -> Bool {

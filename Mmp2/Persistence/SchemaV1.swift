@@ -216,8 +216,7 @@ public enum SchemaV1: VersionedSchema {
         }
     }
 
-    // TODO: unclear why Identifiable needs to be here
-    @Model public class PlaylistGroup: Identifiable {
+    @Model public class PlaylistGroup {
         var primitiveName: String
         var name_normalized: String
         var isExpanded: Bool

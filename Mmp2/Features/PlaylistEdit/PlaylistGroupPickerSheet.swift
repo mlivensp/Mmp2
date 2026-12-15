@@ -30,7 +30,7 @@ struct PlaylistGroupPickerSheet: View {
             Text("Playlist Groups")
                 .font(.headline)
             
-            List(vm.groups) { group in
+            List(vm.groups, id: \.id) { group in
                 Button {
                     vm.addPlaylistToGroup(group)
                 } label: {

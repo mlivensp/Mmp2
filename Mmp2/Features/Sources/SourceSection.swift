@@ -10,17 +10,25 @@ import SwiftUI
 struct SourceSection: View {
     let wrapper: TopLevelSource
     let onSourceTapped: (Source) -> Void
+    let onSourceEdit: (Source) -> Void
+    let onSourceDelete: (Source) -> Void
     let onClipTapped: (Clip) -> Void
+    let onClipEdit: (Clip) -> Void
+    let onClipDelete: (Clip) -> Void
     let appRootManager: AppRootManager
     
     var body: some View {
         let source = wrapper.source
         
         if source.clips.isEmpty {
-            SourceRow(source: source) { src in
-                appRootManager.editSource(src, in: src.mediaCollection)
+            if source.clips.isEmpty {
+                SourceRow(
+                    source: source,
+                    onEdit: onSourceEdit,
+                    onDelete: onSourceDelete
+                )
+                .onTapGesture { onSourceTapped(source) }
             }
-            .onTapGesture { onSourceTapped(source) }
             
         } else {
             DisclosureGroup(isExpanded: Binding(
@@ -31,13 +39,17 @@ struct SourceSection: View {
                     clips: source.clips,
                     source: source,
                     onClipTapped: onClipTapped,
+                    onClipEdit: onClipEdit,
+                    onClipDelete: onClipDelete,
                     appRootManager: appRootManager
                 )
                 .backgroundStyle(.pink)
             } label: {
-                SourceRow(source: source) { src in
-                    appRootManager.editSource(src, in: src.mediaCollection)
-                }
+                SourceRow(
+                    source: source,
+                    onEdit: onSourceEdit,
+                    onDelete: onSourceDelete
+                )
                 .onTapGesture { onSourceTapped(source) }
             }
         }

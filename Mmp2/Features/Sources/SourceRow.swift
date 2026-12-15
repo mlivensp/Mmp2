@@ -10,6 +10,7 @@ import SwiftUI
 struct SourceRow: View {
     let source: Source
     let onEdit: (Source) -> Void
+    let onDelete: (Source) -> Void
 
     var body: some View {
         Label {
@@ -24,7 +25,7 @@ struct SourceRow: View {
                     systemName = "heart.fill"
                     color = .red
                 } else {
-                    systemName = "music.pages"
+                    systemName = "play.rectangle"
                     color = .primary
                 }
             } else {
@@ -34,8 +35,6 @@ struct SourceRow: View {
             
             return Image(systemName: systemName)
                 .foregroundStyle(color)
-//            Image(systemName: source.isFavorite ? "heart.fill" : "music.pages")
-//                .foregroundStyle(source.isFavorite ? .red : .primary)
         }
         .contextMenu {
             Button {
@@ -43,7 +42,14 @@ struct SourceRow: View {
             } label: {
                 Label("Edit Source", systemImage: "pencil")
             }
-        }    }
+            
+            Button {
+                onDelete(source)
+            } label: {
+                Label("Delete Source", systemImage: "trash")
+            }
+        }
+    }
 }
 
 //#Preview {

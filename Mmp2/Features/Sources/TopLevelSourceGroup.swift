@@ -44,6 +44,7 @@ final class TopLevelSourceGroup: Identifiable {
 extension TopLevelSourceGroup: Equatable {
     static func == (lhs: borrowing TopLevelSourceGroup, rhs: borrowing TopLevelSourceGroup) -> Bool {
         lhs.sourceGroup == rhs.sourceGroup
+        && lhs.sources == rhs.sources
     }
 }
 

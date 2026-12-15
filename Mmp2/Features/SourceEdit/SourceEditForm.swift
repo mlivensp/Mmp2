@@ -26,16 +26,22 @@ struct SourceEditForm: View {
     var body: some View {
         ScrollView {
             Form {
-                HStack {
-                    Button {
-                        presentSourcePicker = true
-                    } label: {
-                        Text("Browse")
+                ErrorFieldContainer(
+                    hasError: false,
+                    errorMessage: nil) {
+                        HStack {
+                            Text("Path")
+                            
+                            Button {
+                                presentSourcePicker = true
+                            } label: {
+                                Text("Browse")
+                            }
+                            .buttonStyle(.borderedProminent)
+                            TextEditor(text: $vm.mediaPath)   // wraps + grows
+                                .disabled(true)        // if you want it read-only
+                        }
                     }
-                    .buttonStyle(.borderedProminent)
-                    TextEditor(text: $vm.mediaPath)   // wraps + grows
-                        .disabled(true)        // if you want it read-only
-                }
                 .padding(.top, 4)
                  
                 ErrorFieldContainer(
@@ -122,6 +128,7 @@ struct SourceEditForm: View {
                         }
                         Button("Done") {
                             requestNavigation {
+                                appRootManager.sourcesDidChange()
                                 dismiss()
                             }
                         }
@@ -159,6 +166,24 @@ struct SourceEditForm: View {
                     
                 case .failure(let error):
                     print(error.localizedDescription)
+                }
+            }
+        }
+        .navigationBarBackButtonHidden(true)
+        .toolbar {
+            ToolbarItem(placement: .navigation) {
+                Button {
+                    navigationGuard.requestCancel(
+                        isDirty: vm.isDirty || vm.source.isNew,
+                        discard: {
+                            vm.discardChanges()
+                        },
+                        navigate: {
+                            dismiss()
+                        }
+                    )
+                } label: {
+                    Label("Back", systemImage: "chevron.left")
                 }
             }
         }

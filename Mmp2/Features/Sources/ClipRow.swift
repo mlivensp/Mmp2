@@ -9,7 +9,8 @@ import SwiftUI
 
 struct ClipRow: View {
     let clip: Clip
-    let onEdit: (Clip) -> Void
+    let onClipEdit: (Clip) -> Void
+    let onClipDelete: (Clip) -> Void
     
     var body: some View {
         Label {
@@ -24,7 +25,8 @@ struct ClipRow: View {
                     systemName = "heart.fill"
                     color = .red
                 } else {
-                    systemName = "music.note"
+                    systemName = "crop"
+//                    systemName = "music.note"
                     color = .primary
                 }
             } else {
@@ -39,9 +41,15 @@ struct ClipRow: View {
         }
         .contextMenu {
             Button {
-                onEdit(clip)
+                onClipEdit(clip)
             } label: {
                 Label("Edit Clip", systemImage: "pencil")
+            }
+            
+            Button {
+                onClipDelete(clip)
+            } label: {
+                Label("Delete Clip", systemImage: "trash")
             }
         }
     }

@@ -155,6 +155,24 @@ struct ClipEditForm: View {
                 }
             }
         }
+        .navigationBarBackButtonHidden(true)
+        .toolbar {
+            ToolbarItem(placement: .navigation) {
+                Button {
+                    navigationGuard.requestCancel(
+                        isDirty: vm.isDirty || vm.clip.isNew,
+                        discard: {
+                            vm.discardChanges()
+                        },
+                        navigate: {
+                            dismiss()
+                        }
+                    )
+                } label: {
+                    Label("Back", systemImage: "chevron.left")
+                }
+            }
+        }
         .navigationGuard(navigationGuard)
     }
     

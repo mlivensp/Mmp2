@@ -12,6 +12,8 @@ struct ClipSection: View {
     let clips: [Clip]
     let source: Source
     let onClipTapped: (Clip) -> Void
+    let onClipEdit: (Clip) -> Void
+    let onClipDelete: (Clip) -> Void
     let appRootManager: AppRootManager
     
     var body: some View {
@@ -27,9 +29,11 @@ struct ClipSection: View {
         
         Group {
             ForEach(sortedClips) { clip in
-                ClipRow(clip: clip) { clp in
-                    appRootManager.editClip(clp, of: source)
-                }
+                ClipRow(
+                    clip: clip,
+                    onClipEdit: onClipEdit,
+                    onClipDelete: onClipDelete
+                    )
                 .onTapGesture { onClipTapped(clip) }
             }
         }

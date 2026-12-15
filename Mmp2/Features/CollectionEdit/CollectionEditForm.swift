@@ -32,10 +32,6 @@ struct CollectionEditForm: View {
                         TextField("", text: $vm.nameString)
                     }
                 }
-                
-                Section("Name Normalized") {
-                    Text(vm.mediaCollection.name_normalized)
-                }
 
                 Section("Notes") {
                     TextField("", text: $vm.notes)
@@ -60,6 +56,10 @@ struct CollectionEditForm: View {
             } onEditSource: { source in
                 requestNavigation {
                     appRootManager.editSource(source, in: source.mediaCollection)
+                }
+            } onPlaySource: { source in
+                requestNavigation {
+                    appRootManager.play(source: source)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -89,6 +89,24 @@ struct CollectionEditForm: View {
                 .buttonStyle(.borderedProminent)
             }
             .padding()
+        }
+        .navigationBarBackButtonHidden(true)
+        .toolbar {
+            ToolbarItem(placement: .navigation) {
+                Button {
+                    navigationGuard.requestCancel(
+                        isDirty: vm.isDirty || vm.mediaCollection.isNew,
+                        discard: {
+                            vm.discardChanges()
+                        },
+                        navigate: {
+                            dismiss()
+                        }
+                    )
+                } label: {
+                    Label("Back", systemImage: "chevron.left")
+                }
+            }
         }
         .navigationGuard(navigationGuard)
         .onAppear {
