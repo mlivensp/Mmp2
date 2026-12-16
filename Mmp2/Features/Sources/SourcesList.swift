@@ -12,6 +12,7 @@ struct SourcesList: View {
     
     let collection: MediaCollection?
     let onSourceTapped: (Source) -> Void
+    let onAddClip: (Source) -> Void
     let onSourceEdit: (Source) -> Void
     let onSourceDelete: (Source) -> Void
     let onClipTapped: (Clip) -> Void
@@ -19,7 +20,6 @@ struct SourcesList: View {
     let onClipDelete: (Clip) -> Void
 
     static func topLevelItems(for collection: MediaCollection?) -> [TopLevelSourceItem] {
-        print("topLevelItems called")
         guard let collection else { return [] }
         
         var items: [TopLevelSourceItem] = []
@@ -48,7 +48,6 @@ struct SourcesList: View {
     }
     
     var body: some View {
-        let _ = Self._printChanges()
         List {
             ForEach(Self.topLevelItems(for: collection)) { item in
                 switch item {
@@ -56,6 +55,7 @@ struct SourcesList: View {
                     GroupSection(
                         wrapper: wrapper,
                         onSourceTapped: onSourceTapped,
+                        onAddClip: onAddClip,
                         onSourceEdit: onSourceEdit,
                         onSourceDelete: onSourceDelete,
                         onClipTapped: onClipTapped,
@@ -68,6 +68,7 @@ struct SourcesList: View {
                     SourceSection(
                         wrapper: wrapper,
                         onSourceTapped: onSourceTapped,
+                        onAddClip: onAddClip,
                         onSourceEdit: onSourceEdit,
                         onSourceDelete: onSourceDelete,
                         onClipTapped: onClipTapped,

@@ -46,6 +46,8 @@ struct ClipRow: View {
                 Label("Edit Clip", systemImage: "pencil")
             }
             
+            Divider()
+            
             Button {
                 onClipDelete(clip)
             } label: {

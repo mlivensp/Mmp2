@@ -11,11 +11,14 @@ struct ClipEditForm: View {
     @Environment(AppRootManager.self) private var appRootManager
     @Environment(\.dismiss) private var dismiss
     
+    @Binding private var playRequest: Int
+
     @State private var vm: ClipEditView.ViewModel
     @State private var navigationGuard = NavigationGuard()
 
-    init(clip: Clip, source: Source, context: ModelContext) {
+    init(clip: Clip, source: Source, context: ModelContext, playRequest: Binding<Int>) {
         _vm = State(initialValue: ClipEditView.ViewModel(clip: clip, source: source, context: context))
+        _playRequest = playRequest
     }
     
     var body: some View {
@@ -171,6 +174,11 @@ struct ClipEditForm: View {
                 } label: {
                     Label("Back", systemImage: "chevron.left")
                 }
+            }
+        }
+        .onChange(of: playRequest) { _, _ in
+            requestNavigation {
+                appRootManager.play(clip: vm.clip)
             }
         }
         .navigationGuard(navigationGuard)

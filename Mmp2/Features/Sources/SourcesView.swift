@@ -32,6 +32,10 @@ struct SourcesView: View {
             SourcesList(
                 collection: collection,
                 onSourceTapped: { appRootManager.play(source: $0) },
+                onAddClip: { source in
+                    let clip = Clip.makeDraft(source: source)
+                    appRootManager.editClip(clip, of: source)
+                },
                 onSourceEdit: { source in
                     appRootManager.editSource(source, in: source.mediaCollection) },
                 onSourceDelete: { source in

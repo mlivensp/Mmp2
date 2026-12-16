@@ -10,6 +10,7 @@ import SwiftUI
 struct SourceSection: View {
     let wrapper: TopLevelSource
     let onSourceTapped: (Source) -> Void
+    let onAddClip: (Source) -> Void
     let onSourceEdit: (Source) -> Void
     let onSourceDelete: (Source) -> Void
     let onClipTapped: (Clip) -> Void
@@ -24,6 +25,7 @@ struct SourceSection: View {
             if source.clips.isEmpty {
                 SourceRow(
                     source: source,
+                    onAddClip: onAddClip,
                     onEdit: onSourceEdit,
                     onDelete: onSourceDelete
                 )
@@ -47,6 +49,7 @@ struct SourceSection: View {
             } label: {
                 SourceRow(
                     source: source,
+                    onAddClip: onAddClip,
                     onEdit: onSourceEdit,
                     onDelete: onSourceDelete
                 )

@@ -53,6 +53,9 @@ struct CollectionsView: View {
                                 } label: {
                                     Label("Edit Collection", systemImage: "pencil")
                                 }
+                                
+                                Divider()
+                                
                                 Button {
                                     collectionToDelete = mediaCollection
                                     isDeletingCollection = true

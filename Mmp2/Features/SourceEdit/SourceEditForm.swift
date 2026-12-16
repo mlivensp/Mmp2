@@ -14,13 +14,16 @@ struct SourceEditForm: View {
     @Environment(AppRootManager.self) private var appRootManager
     @Environment(\.dismiss) private var dismiss
     
+    @Binding private var playRequest: Int
+    
     @State private var vm: SourceEditView.ViewModel
     @State private var presentSourcePicker = false
     @State private var showingAddGroupSheet = false
     @State private var navigationGuard = NavigationGuard()
 
-    init(source: Source, collection: MediaCollection, context: ModelContext) {
+    init(source: Source, collection: MediaCollection, context: ModelContext, playRequest: Binding<Int>) {
         _vm = State(initialValue: SourceEditView.ViewModel(source: source, collection: collection, context: context))
+        self._playRequest = playRequest
     }
     
     var body: some View {
@@ -38,7 +41,7 @@ struct SourceEditForm: View {
                                 Text("Browse")
                             }
                             .buttonStyle(.borderedProminent)
-                            TextEditor(text: $vm.mediaPath)   // wraps + grows
+                            TextEditor(text: $vm.path)   // wraps + grows
                                 .disabled(true)        // if you want it read-only
                         }
                     }
@@ -137,6 +140,11 @@ struct SourceEditForm: View {
                 }
             }
             .scrollContentBackground(.hidden)   // optional, but recommended
+            .onChange(of: playRequest) { _, _ in
+                requestNavigation {
+                    appRootManager.play(source: vm.source)
+                }
+            }
             .fileImporter(isPresented: $presentSourcePicker,
                           allowedContentTypes: [.audio, .video, .movie]) { result in
                 switch result {
@@ -158,7 +166,7 @@ struct SourceEditForm: View {
                         
                         // 3. Save the bookmark data (example: UserDefaults)
                         vm.bookmarkData = bookmarkData                        
-                        vm.mediaPath = url.path
+                        vm.path = url.path
                         
                     } catch {
                         print("Failed to create bookmark: \(error.localizedDescription)")

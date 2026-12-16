@@ -9,6 +9,7 @@ import SwiftUI
 
 struct SourceRow: View {
     let source: Source
+    let onAddClip: (Source) -> Void
     let onEdit: (Source) -> Void
     let onDelete: (Source) -> Void
 
@@ -38,10 +39,18 @@ struct SourceRow: View {
         }
         .contextMenu {
             Button {
+                onAddClip(source)
+            } label: {
+                Label("Add Clip", systemImage: "plus.viewfinder")
+            }
+            
+            Button {
                 onEdit(source)
             } label: {
                 Label("Edit Source", systemImage: "pencil")
             }
+            
+            Divider()
             
             Button {
                 onDelete(source)

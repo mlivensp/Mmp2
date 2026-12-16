@@ -14,14 +14,31 @@ struct ClipEditView: View {
     let clip: Clip
     let source: Source
     
+    @State private var playRequest = 0
+
    var body: some View {
        VStack(spacing: 0) {
-           Text("Edit Clip")
-               .font(.largeTitle)
-               .fontWeight(.semibold)
-               .frame(maxWidth: .infinity, alignment: .leading)
+           HStack {
+               Text("Edit Clip")
+                   .font(.largeTitle)
+                   .fontWeight(.semibold)
+               
+               Button {
+                   playRequest += 1
+               } label: {
+                   Image(systemName: "play.rectangle")
+               }
+               .padding(.leading, 8)
+               .buttonStyle(.plain)
+               .font(.title)
+               .fontWeight(.bold)
+               
+               Spacer()
+           }
+           
            Divider()
-           ClipEditForm(clip: clip, source: source, context: context)
+           
+           ClipEditForm(clip: clip, source: source, context: context, playRequest: $playRequest)
        }
        .padding(formPadding)
     }

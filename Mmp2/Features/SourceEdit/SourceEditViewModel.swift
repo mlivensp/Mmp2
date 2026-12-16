@@ -78,10 +78,11 @@ extension SourceEditView {
             self.notes = source.notes ?? ""
             self.storedPathString = source.path ?? ""
             self.storedPathIsValid = source.pathIsValid
+            self.storedBookmarkData = source.bookmark
             _ = validate()
         }
         
-        var mediaPath: String {
+        var path: String {
             get { storedPathString }
             set {
                 storedPathString = newValue

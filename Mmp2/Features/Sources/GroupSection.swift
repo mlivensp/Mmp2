@@ -10,6 +10,7 @@ import SwiftUI
 struct GroupSection: View {
     let wrapper: TopLevelSourceGroup
     let onSourceTapped: (Source) -> Void
+    let onAddClip: (Source) -> Void
     let onSourceEdit: (Source) -> Void
     let onSourceDelete: (Source) -> Void
     let onClipTapped: (Clip) -> Void
@@ -32,6 +33,7 @@ struct GroupSection: View {
                 SourceSection(
                     wrapper: sourceWrapper,
                     onSourceTapped: onSourceTapped,
+                    onAddClip: onAddClip,
                     onSourceEdit: onSourceEdit,
                     onSourceDelete: onSourceDelete,
                     onClipTapped: onClipTapped,

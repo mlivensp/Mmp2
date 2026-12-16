@@ -9,19 +9,35 @@ import SwiftData
 import SwiftUI
 
 struct SourceEditView: View {
+    @Environment(AppRootManager.self) private var appRootManager
     @Environment(\.modelContext) private var context
     
     let source: Source
     let collection: MediaCollection
     
+    @State private var playRequest = 0
+    
     var body: some View {
         VStack(spacing: 0) {
-            Text("Edit Source")
-                .font(.largeTitle)
-                .fontWeight(.semibold)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack {
+                Text("Edit Source")
+                    .font(.largeTitle)
+                    .fontWeight(.semibold)
+                
+                Button {
+                    playRequest += 1
+                } label: {
+                    Image(systemName: "play.rectangle")
+                }
+                .padding(.leading, 8)
+                .buttonStyle(.plain)
+                .font(.title)
+                .fontWeight(.bold)
+                
+                Spacer()
+            }
             Divider()
-            SourceEditForm(source: source, collection: collection, context: context)
+            SourceEditForm(source: source, collection: collection, context: context, playRequest: $playRequest)
                 .navigationTitle("Edit Source")
         }
         .padding(formPadding)
