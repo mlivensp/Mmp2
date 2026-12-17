@@ -8,7 +8,7 @@
 import Foundation
 import SwiftData
 
-struct Exporter {
+struct ExportService {
     let context: ModelContext
     
     init(context: ModelContext) {

@@ -16,7 +16,8 @@ struct SequencerFactory {
             tempoIndex: 1,
             tempoCount: 1,
             sequenceIndex: 1,
-            sequenceOccurrence: 1
+            sequenceOccurrence: 1,
+            repeatAsConstant: false
         )]
         return StepSequencer(sequence: sequence, isBpm: bpm != nil, factor: factor, repeatIndefinitely: true)
     }
@@ -46,7 +47,8 @@ struct SequencerFactory {
                     tempoIndex: step.tempoIndex,
                     tempoCount: step.tempoCount,
                     sequenceIndex: index + 1,
-                    sequenceOccurrence: repetition + 1
+                    sequenceOccurrence: repetition + 1,
+                    repeatAsConstant: step.repeatAsConstant
                 )
             }
         }
@@ -61,7 +63,6 @@ struct SequencerFactory {
             let sortedSequences = sequences.sorted { $0.playOrder < $1.playOrder }
             return SequenceSequenceGenerator(sequences: sortedSequences)
         } else {
-            // TODO: sequence
             throw AppError.invalidPlayback
         }
     }

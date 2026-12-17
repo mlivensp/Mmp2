@@ -14,6 +14,7 @@ struct ClipEditForm: View {
     @Binding private var playRequest: Int
 
     @State private var vm: ClipEditView.ViewModel
+    @State private var isPresentingNotes = false
     @State private var navigationGuard = NavigationGuard()
 
     init(clip: Clip, source: Source, context: ModelContext, playRequest: Binding<Int>) {
@@ -31,6 +32,17 @@ struct ClipEditForm: View {
                     HStack {
                         Text("Name")
                         TextField("", text: $vm.name)
+                        
+                        Spacer()
+                        
+                        Button {
+                            isPresentingNotes = true
+                        } label: {
+                            Image(systemName: "text.page")
+                                .background(notePadColor.opacity(0.8))
+                                .font(.title3)
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
                 
@@ -120,13 +132,6 @@ struct ClipEditForm: View {
                     }
                 }
                 
-                ErrorFieldContainer(hasError: false, errorMessage: "") {
-                    HStack {
-                        Text("Notes")
-                        TextField("", text: $vm.notes)
-                    }
-                }
-                
                 Text("Playback")
                     .font(.headline)
                 
@@ -180,6 +185,9 @@ struct ClipEditForm: View {
             requestNavigation {
                 appRootManager.play(clip: vm.clip)
             }
+        }
+        .sheet(isPresented: $isPresentingNotes) {
+            NotesSheet($vm.notes)
         }
         .navigationGuard(navigationGuard)
     }

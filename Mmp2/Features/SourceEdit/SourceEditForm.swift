@@ -19,6 +19,7 @@ struct SourceEditForm: View {
     @State private var vm: SourceEditView.ViewModel
     @State private var presentSourcePicker = false
     @State private var showingAddGroupSheet = false
+    @State private var isPresentingNotes = false
     @State private var navigationGuard = NavigationGuard()
 
     init(source: Source, collection: MediaCollection, context: ModelContext, playRequest: Binding<Int>) {
@@ -29,23 +30,27 @@ struct SourceEditForm: View {
     var body: some View {
         ScrollView {
             Form {
-                ErrorFieldContainer(
-                    hasError: false,
-                    errorMessage: nil) {
-                        HStack {
-                            Text("Path")
-                            
-                            Button {
-                                presentSourcePicker = true
-                            } label: {
-                                Text("Browse")
+                VStack {
+                    ErrorFieldContainer(
+                        hasError: false,
+                        errorMessage: nil) {
+                            HStack {
+                                Text("Path")
+                                
+                                Button {
+                                    presentSourcePicker = true
+                                } label: {
+                                    Text("Browse")
+                                }
+                                .buttonStyle(.borderedProminent)
+                                
+                                Spacer()
                             }
-                            .buttonStyle(.borderedProminent)
-                            TextEditor(text: $vm.path)   // wraps + grows
-                                .disabled(true)        // if you want it read-only
                         }
-                    }
-                .padding(.top, 4)
+                        .padding(.top, 4)
+                    TextEditor(text: $vm.path)   // wraps + grows
+                        .disabled(true)        // if you want it read-only
+                }
                  
                 ErrorFieldContainer(
                     hasError: vm.nameError != nil,
@@ -53,7 +58,18 @@ struct SourceEditForm: View {
                 ) {
                     HStack {
                         Text("Name")
-                    TextField("", text: $vm.name)
+                        TextField("", text: $vm.name)
+                        
+                        Spacer()
+                        
+                        Button {
+                            isPresentingNotes = true
+                        } label: {
+                            Image(systemName: "text.page")
+                                .background(notePadColor.opacity(0.8))
+                                .font(.title3)
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
                 
@@ -104,11 +120,6 @@ struct SourceEditForm: View {
                     }
                 }
 
-                
-                HStack {
-                    Text("Notes")
-                    TextField("", text: $vm.notes)
-                }
                 
                 Section("Playback") {
                     PlaybackEditView(vm: vm.playbackVM)
@@ -194,6 +205,9 @@ struct SourceEditForm: View {
                     Label("Back", systemImage: "chevron.left")
                 }
             }
+        }
+        .sheet(isPresented: $isPresentingNotes) {
+            NotesSheet($vm.notes)
         }
         .navigationGuard(navigationGuard)
     }

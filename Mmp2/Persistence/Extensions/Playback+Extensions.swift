@@ -77,7 +77,7 @@ extension PlaybackProgression {
 extension PlaybackSequence {
     static func makeDraft(
         playOrder: Int = 0,
-        value: Int = 120,
+        value: Int = 100,
         timesToPlay: Int? = 1
     ) -> PlaybackSequence {
         return PlaybackSequence(playOrder: playOrder, value: value, timesToPlay: timesToPlay)

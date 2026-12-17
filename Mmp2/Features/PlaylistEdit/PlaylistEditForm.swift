@@ -21,6 +21,7 @@ struct PlaylistEditForm: View {
     @State private var showingDeleteMembershipConfirmation = false
     @State private var showingPlaylistItemEditSheet = false
     @State private var editingPlaylistItem: PlaylistItemViewModel?
+    @State private var isPresentingNotes = false
     @State private var navigationGuard = NavigationGuard()
 
     init(playlist: Playlist, context: ModelContext) {
@@ -38,6 +39,17 @@ struct PlaylistEditForm: View {
                         HStack {
                             Text("Name")
                             TextField("", text: $vm.name)
+                            
+                            Spacer()
+                            
+                            Button {
+                                isPresentingNotes = true
+                            } label: {
+                                Image(systemName: "text.page")
+                                    .background(notePadColor.opacity(0.8))
+                                    .font(.title3)
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
                     
@@ -220,6 +232,9 @@ struct PlaylistEditForm: View {
         }
         .sheet(item: $editingPlaylistItem) { vm in
             PlaylistItemEditView(vm: vm)
+        }
+        .sheet(isPresented: $isPresentingNotes) {
+            NotesSheet($vm.notes)
         }
     }
     

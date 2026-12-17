@@ -19,7 +19,7 @@ extension CollectionEditView {
         
         internal var storedSources: [Source]
         internal var storedNameString: String
-        internal var notes: String
+        var notes: String
         private var pendingSource: Source?
         private var pendingSourceRevision: UUID?
         
@@ -44,8 +44,8 @@ extension CollectionEditView {
             
             rows.append(contentsOf: groups.map(CollectionRow.group))
             
-            rows.append(contentsOf:
-                            sources
+            rows.append(
+                contentsOf: sources
                 .filter { $0.sourceGroup == nil }
                 .map(CollectionRow.ungroupedSource)
             )

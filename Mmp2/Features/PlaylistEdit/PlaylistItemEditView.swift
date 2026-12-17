@@ -7,8 +7,10 @@
 
 import SwiftData
 import SwiftUI
+import os
 
 struct PlaylistItemEditView: View {
+    @Environment(AppRootManager.self) private var appRootManager
     @Environment(\.modelContext) var modelContext
     @Environment(\.dismiss)
     private var dismiss
@@ -51,7 +53,9 @@ struct PlaylistItemEditView: View {
                     do {
                         try vm.cancel()
                     } catch {
-                        // TODO: notify user
+                        let message = "Error encountered: \(error.localizedDescription)"
+                        Log.filesystem.error("\(message)")
+                        appRootManager.errorMessage = message
                     }
                     
                     dismiss()

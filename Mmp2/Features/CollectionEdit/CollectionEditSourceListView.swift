@@ -130,8 +130,9 @@ struct CollectionEditSourceListView: View {
                             }
                         }
                     case .failure(let error):
-                        // TODO: handle error
-                        print(error.localizedDescription)
+                        let message = "Error encountered: \(error.localizedDescription)"
+                        Log.filesystem.error("\(message)")
+                        appRootManager.errorMessage = message
                     }
                 }
         }

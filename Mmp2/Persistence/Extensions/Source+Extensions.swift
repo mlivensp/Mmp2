@@ -7,6 +7,7 @@
 
 import Foundation
 import SwiftData
+import os
 
 extension Source {
     var effectiveSortOrder: Int {
@@ -73,7 +74,9 @@ extension Source {
             )
             
             if isStale {
-                print("⚠️ Stale bookmark for media")
+                let message = "⚠️ Stale bookmark for media"
+                Log.media.error("\(message)")
+                // TODO: mark path invlid
                 // TODO: trigger re-bookmark flow
                 return nil
             }
@@ -82,13 +85,13 @@ extension Source {
             print("startAccessingSecurityScopedResource = \(ok) for \(url.path)")
             
             guard ok else {
-                print("❌ Failed to start security-scoped access for \(url.path)")
+                let message = "❌ Failed to start security-scoped access for \(url.path)"
+                Log.filesystem.warning("\(message)")
                 return nil
             }
-            
-            print("✅ resolvedURL - \(url.absoluteString)")
         } catch {
-            print("❌ resolveURL error: \(error)")
+            let message = "❌ resolveURL error: \(error)"
+            Log.filesystem.warning("\(message)")
             return nil
         }
         

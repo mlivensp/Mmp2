@@ -14,8 +14,9 @@ struct CollectionEditForm: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var vm: CollectionEditView.ViewModel
-    
     @State private var navigationGuard = NavigationGuard()
+    
+    @State private var isPresentingNotes = false
 
     init(collection: MediaCollection, context: ModelContext) {
         _vm = State(initialValue: CollectionEditView.ViewModel(collection: collection, context: context))
@@ -24,18 +25,30 @@ struct CollectionEditForm: View {
     var body: some View {
         VStack(spacing: 0) {
             Form {
-                Section("Name") {
-                    ErrorFieldContainer(
-                        hasError: vm.nameError != nil,
-                        errorMessage: vm.nameError
-                    ) {
+                ErrorFieldContainer(
+                    hasError: vm.nameError != nil,
+                    errorMessage: vm.nameError
+                ) {
+                    HStack {
+                        Text("Name")
                         TextField("", text: $vm.nameString)
+                        
+                        Spacer()
+                        
+                        Button {
+                            isPresentingNotes = true
+                        } label: {
+                            Image(systemName: "text.page")
+                                .background(notePadColor.opacity(0.8))
+                                .font(.title3)
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
-
-                Section("Notes") {
-                    TextField("", text: $vm.notes)
-                }
+                
+//                Section("Notes") {
+//                    TextField("", text: $vm.notes)
+//                }
             }
             .padding(.bottom, 8)
             
@@ -114,6 +127,9 @@ struct CollectionEditForm: View {
         }
         .onChange(of: appRootManager.sourcesListRevision) {
             vm.finishAddingSource(revision: appRootManager.sourcesListRevision)
+        }
+        .sheet(isPresented: $isPresentingNotes) {
+            NotesSheet($vm.notes)
         }
     }
     

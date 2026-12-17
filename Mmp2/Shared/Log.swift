@@ -17,4 +17,5 @@ enum Log {
     static let media       = Logger(subsystem: subsystem, category: "Media")
     static let filesystem  = Logger(subsystem: subsystem, category: "Filesystem")
     static let persistence = Logger(subsystem: subsystem, category: "Persistence")
+    static let `import`    = Logger(subsystem: subsystem, category: "Import")
 }

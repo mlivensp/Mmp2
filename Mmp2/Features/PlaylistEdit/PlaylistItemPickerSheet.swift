@@ -7,8 +7,10 @@
 
 import SwiftData
 import SwiftUI
+import os
 
 struct PlaylistItemPickerSheet: View {
+    @Environment(AppRootManager.self) private var appRootManager
     let playlistVM: PlaylistEditView.ViewModel
     
     @Environment(\.modelContext)
@@ -76,7 +78,9 @@ struct PlaylistItemPickerSheet: View {
                     do {
                         try applySelections()
                     } catch {
-                        // TODO: notify user
+                        let message = "Error encountered: \(error.localizedDescription)"
+                        Log.filesystem.error("\(message)")
+                        appRootManager.errorMessage = message
                     }
                     dismiss()
                 }

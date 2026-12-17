@@ -21,7 +21,6 @@ struct ImportService {
     
     fileprivate func importData(_ exchangeFile: ExchangeFile) throws {
         importSettings(exchangeFile.settings)
-        //        importVersion(exchangeFile.version)
         let (sourceMap, clipMap) = try importMediaCollections(exchangeFile.mediaCollections)
         let playlistGroupMap = importPlaylistGroups(exchangeFile.playlistGroups)
         importPlaylists(exchangeFile.playlists, playlistGroupMap: playlistGroupMap, sourceMap: sourceMap, clipMap: clipMap)
@@ -55,26 +54,26 @@ struct ImportService {
             
             try context.save()
         } catch let DecodingError.dataCorrupted(context) {
-            print("Data corrupted")
-            print("Path: \(context.codingPath)")
-            print("Description: \(context.debugDescription)")
+            Log.import.error("Data corrupted")
+            Log.import.error("Path: \(context.codingPath)")
+            Log.import.error("Description: \(context.debugDescription)")
         }
         catch let DecodingError.keyNotFound(key, context) {
-            print("Key not found: \(key.stringValue)")
-            print("Path: \(context.codingPath)")
-            print("Description: \(context.debugDescription)")
+            Log.import.error("Key not found: \(key.stringValue)")
+            Log.import.error("Path: \(context.codingPath)")
+            Log.import.error("Description: \(context.debugDescription)")
         }
         catch let DecodingError.typeMismatch(type, context) {
-            print("Type mismatch: \(type)")
-            print("Path: \(context.codingPath)")
-            print("Description: \(context.debugDescription)")
+            Log.import.error("Type mismatch: \(type)")
+            Log.import.error("Path: \(context.codingPath)")
+            Log.import.error("Description: \(context.debugDescription)")
         }
         catch let DecodingError.valueNotFound(type, context) {
-            print("Value not found: \(type)")
-            print("Path: \(context.codingPath)")
-            print("Description: \(context.debugDescription)")
+            Log.import.error("Value not found: \(type)")
+            Log.import.error("Path: \(context.codingPath)")
+            Log.import.error("Description: \(context.debugDescription)")
         } catch {
-            print(error)
+            Log.import.error("\(error.localizedDescription)")
         }
     }
     
@@ -117,7 +116,7 @@ struct ImportService {
             name: mediaCollectionExchange.name,
             notes: mediaCollectionExchange.notes)
         context.insert(mediaCollection)
-        Log.persistence.notice("MediaCollection \(mediaCollectionExchange.name)")
+        Log.import.notice("Imported MediaCollection \(mediaCollectionExchange.name)")
         return mediaCollection
     }
     
@@ -165,7 +164,7 @@ struct ImportService {
             do {
                 lastPlayed = try iso8601Parser.parse(lastPlayedValue)
             } catch {
-                Log.persistence.error("Attempt to parse invalid date: '\(lastPlayedValue)'")
+                Log.import.error("Attempt to parse invalid date: '\(lastPlayedValue)'")
                 lastPlayed = nil
             }
         } else {
@@ -190,7 +189,7 @@ struct ImportService {
             sourceGroup: sourceGroup
         )
         context.insert(source)
-        Log.persistence.notice("Source \(sourceExchange.name)")
+        Log.import.notice("Imported Source \(sourceExchange.name)")
         return source
     }
     
@@ -209,7 +208,7 @@ struct ImportService {
             do {
                 lastPlayed = try iso8601Parser.parse(lastPlayedValue)
             } catch {
-                Log.persistence.error("Attempt to parse invalid date: '\(lastPlayedValue)'")
+                Log.import.error("Attempt to parse invalid date: '\(lastPlayedValue)'")
                 lastPlayed = nil
             }
         } else {
@@ -230,7 +229,7 @@ struct ImportService {
             notes: clipExchange.notes,
             source: source,
             playback: playback)
-        Log.persistence.notice("Clip \(clipExchange.name)")
+        Log.import.notice("Clip \(clipExchange.name)")
         return clip
     }
     
@@ -325,7 +324,7 @@ struct ImportService {
                 let playlistGroupMember = PlaylistGroupItem(playlistGroup: playlistGroup, playlist: playlist)
                 context.insert(playlistGroupMember)
             } else {
-                Log.persistence.warning("PlaylistGroup '\(groupName)' not found.")
+                Log.import.warning("PlaylistGroup '\(groupName)' not found.")
             }
         }
     }
@@ -401,5 +400,4 @@ struct ImportService {
             return nil
         }
     }
-    
 }

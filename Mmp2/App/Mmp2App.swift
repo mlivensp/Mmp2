@@ -65,11 +65,14 @@ struct Mmp2App: App {
                                     let importService = ImportService(context: modelContext)
                                     try importService.importFile(from: data)
                                 } catch {
-                                    Log.persistence.warning("error importing data file: \(error.localizedDescription)")
+                                    let message = "Import failed: \(error.localizedDescription)"
+                                    Log.import.error("\(message)")
+                                    appRootManager.errorMessage = message
                                 }
                             case .failure(let error):
-                                // TODO: notify user
-                                Log.persistence.warning("error importing data file: \(error.localizedDescription)")
+                                let message = "Import failed: \(error.localizedDescription)"
+                                Log.import.error("\(message)")
+                                appRootManager.errorMessage = message
                             }
                         }
                     }
@@ -83,12 +86,14 @@ struct Mmp2App: App {
                                     do {
                                         try locateSources(using: url)
                                     } catch {
-                                        // Handle any errors here.
-                                        print("Error selecting directory: \(error.localizedDescription)")
+                                        let message = "Error encountered: \(error.localizedDescription)"
+                                        Log.filesystem.error("\(message)")
+                                        appRootManager.errorMessage = message
                                     }
                                 case .failure(let error):
-                                    // TODO: handle error
-                                    print(error.localizedDescription)
+                                    let message = "Error encountered: \(error.localizedDescription)"
+                                    Log.filesystem.error("\(message)")
+                                    appRootManager.errorMessage = message
                                 }
                             }
                         .overlay(alignment: .bottom) {
@@ -243,7 +248,7 @@ struct MyCommands: Commands {
     }
     
     private func exportJson() {
-        let exporter = Exporter(context: context)
+        let exporter = ExportService(context: context)
         do {
             let data = try exporter.export()
             appRootManager.exportDocument = ExchangeDocument(content: data)

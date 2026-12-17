@@ -23,7 +23,7 @@ extension PlaylistEditView {
         private var storedNameString: String
         private var storedDefaultDelayString: String
         private var storedTimesToRepeatString: String
-        private var notes: String
+        public var notes: String
         
         public var nameError: String?
         public var defaultDelayError: String?

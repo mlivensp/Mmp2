@@ -13,4 +13,5 @@ struct TempoStep {
     let tempoCount: Int
     let sequenceIndex: Int
     let sequenceOccurrence: Int
+    let repeatAsConstant: Bool
 }

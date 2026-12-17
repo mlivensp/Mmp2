@@ -38,22 +38,26 @@ final class StepSequencer {
     }
     
     func next() -> Float? {
-        let tempoStep = iterator.next()
-        
-        if let tempoStep {
-            emptyList = false
-            currentTempoStep = tempoStep
-            return current
+        if (currentTempoStep?.repeatAsConstant ?? false) {
+            return currentTempoStep?.tempo
         } else {
-            if repeatIndefinitely {
-                if emptyList {
-                    return nil
-                } else {
-                    reset()
-                    return next()
-                }
+            let tempoStep = iterator.next()
+            
+            if let tempoStep {
+                emptyList = false
+                currentTempoStep = tempoStep
+                return current
             } else {
-                return nil
+                if repeatIndefinitely {
+                    if emptyList {
+                        return nil
+                    } else {
+                        reset()
+                        return next()
+                    }
+                } else {
+                    return nil
+                }
             }
         }
     }

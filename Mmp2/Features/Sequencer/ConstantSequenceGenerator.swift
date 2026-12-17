@@ -16,6 +16,7 @@ struct ConstantSequenceGenerator: SequenceGenerator {
             tempoIndex: 1,
             tempoCount: 1,
             sequenceIndex: 1,
-            sequenceOccurrence: 1)]
+            sequenceOccurrence: 1,
+            repeatAsConstant: false)]
     }
 }
