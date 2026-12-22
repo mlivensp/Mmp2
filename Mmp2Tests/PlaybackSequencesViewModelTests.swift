@@ -191,7 +191,7 @@ struct PlaybackSequencesViewModelTests {
     @Test func lastItemTImesToPlayEmptyIsValid() async throws {
         let vm = PlaybackSequencesViewModel(
             sequences: [
-                makeSequence(playOrder: 1, value: 100, timesToPlay: 1)
+                makeSequence(playOrder: 1, value: 100, timesToPlay: 1),
                 makeSequence(playOrder: 1, value: 100)
             ]
         )
