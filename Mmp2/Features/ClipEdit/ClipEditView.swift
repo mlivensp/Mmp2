@@ -15,6 +15,7 @@ struct ClipEditView: View {
     let source: Source
     
     @State private var playRequest = 0
+    @State private var pathIsValid = false
 
    var body: some View {
        VStack(spacing: 0) {
@@ -32,6 +33,7 @@ struct ClipEditView: View {
                .buttonStyle(.plain)
                .font(.title)
                .fontWeight(.bold)
+               .disabled(clip.source.pathIsValid == false)
                
                Spacer()
            }

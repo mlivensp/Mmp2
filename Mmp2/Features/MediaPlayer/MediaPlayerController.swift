@@ -14,7 +14,8 @@ final class MediaPlayerController {
     private let playHistoryService: PlayHistoryService
 
     private var timeObserverToken: Any?
-
+    private let sleepPrevention = SleepPreventionManager()
+    
     init(modelContext: ModelContext) {
         playHistoryService = PlayHistoryService(modelContainer: modelContext.container)
     }
@@ -122,6 +123,7 @@ final class MediaPlayerController {
         playbackTask = Task {
             Log.playback.notice("Starting playback at \(self.playableItem?.start ?? 0) seconds")
 //            timeObserverToken = startObserving(player)
+            sleepPrevention.start()
             await playVideoLoop(player, startAt: playableItem?.start)
             Log.playback.notice("Position after playVideoLoop: \(self.position)")
             if !Task.isCancelled { continuation() }
@@ -130,6 +132,7 @@ final class MediaPlayerController {
     
     func stop() {
 //        stopObserving(player)
+        sleepPrevention.stop()
         playbackTask?.cancel()
         playbackTask = nil
         player.pause()

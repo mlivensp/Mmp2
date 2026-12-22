@@ -75,6 +75,7 @@ struct SinglePlayerView: View {
                             } maximumValueLabel: {
                                 Text("200%")
                             }
+                            .padding([.leading, .trailing])
                         
                         VideoPlayerView(player: controller.player)
                     }

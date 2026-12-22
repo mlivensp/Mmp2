@@ -11,15 +11,30 @@ import SwiftUI
 struct PlaylistEditView: View {
     @Environment(\.modelContext) private var context
     let playlist: Playlist
-    
+    @State private var playRequest = 0
+
     var body: some View {
         VStack(spacing: 0) {
-            Text("Edit Playlist")
-                .font(.largeTitle)
-                .fontWeight(.semibold)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack {
+                Text("Edit Playlist")
+                    .font(.largeTitle)
+                    .fontWeight(.semibold)
+                
+                Button {
+                    playRequest += 1
+                } label: {
+                    Image(systemName: "play.rectangle")
+                }
+                .padding(.leading, 8)
+                .buttonStyle(.plain)
+                .font(.title)
+                .fontWeight(.bold)
+                
+                Spacer()
+            }
+            
             Divider()
-            PlaylistEditForm(playlist: playlist, context: context)
+            PlaylistEditForm(playlist: playlist, context: context, playRequest: $playRequest)
         }
         .padding(formPadding)
     }

@@ -16,6 +16,8 @@ final class PlaybackSequenceViewModel {
     var value: Int
     var timesToPlay: Int?
     
+    let validateTimesToPlayEmptyIsLast: (PlaybackSequenceViewModel) -> Bool
+    
     private var preciseValue: Double
 
     var storedValueString: String
@@ -24,7 +26,8 @@ final class PlaybackSequenceViewModel {
     var valueError: String? = nil
     var timesToPlayError: String? = nil
     
-    init(sequence: PlaybackSequence) {
+    init(sequence: PlaybackSequence, validateTimesToPlayEmptyIsLast: @escaping (PlaybackSequenceViewModel) -> Bool) {
+        self.validateTimesToPlayEmptyIsLast = validateTimesToPlayEmptyIsLast
         self.sequence = sequence
         self.value = sequence.value
         self.preciseValue = Double(sequence.value)
@@ -80,7 +83,12 @@ final class PlaybackSequenceViewModel {
 
     func validateTimesToPlay(_ timesToPlayValue: String) -> ValidationResult<Int?> {
         if timesToPlayValue.isEmpty {
-            return .success(nil)
+            let isLast = validateTimesToPlayEmptyIsLast(self)
+            if isLast {
+                return .success(nil)
+            } else {
+                return .failure("Only the last item can have an empty Times To Play")
+            }
         } else {
             if let timesToPlay = Int(timesToPlayValue) {
                 if timesToPlay > 0 {

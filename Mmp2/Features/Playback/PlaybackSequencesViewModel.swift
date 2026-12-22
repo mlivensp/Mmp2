@@ -45,6 +45,17 @@ final class PlaybackSequencesViewModel {
         
         return sequenceVMs.count - 1
     }
+    
+    func validateOnlyLastSequenceHasEmptyTimesToPlay(_ sequence: PlaybackSequenceViewModel) -> Bool {
+        guard sequence.timesToPlayString.isEmpty else { return true }
+        guard let lastSequence = sequenceVMs.last else { return true }
+        
+        if sequence.uniquer == lastSequence.uniquer {
+            return true
+        } else {
+            return false
+        }
+    }
 
     @discardableResult
     func delete(at row: Int) -> Int? {

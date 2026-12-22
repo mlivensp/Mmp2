@@ -33,6 +33,7 @@ struct SourceEditView: View {
                 .buttonStyle(.plain)
                 .font(.title)
                 .fontWeight(.bold)
+                .disabled(source.pathIsValid == false)
                 
                 Spacer()
             }

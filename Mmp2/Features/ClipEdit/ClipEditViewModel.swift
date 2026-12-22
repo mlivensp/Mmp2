@@ -8,6 +8,7 @@
 import Foundation
 import SwiftData
 import os
+import SwiftUI
 
 extension ClipEditView {
     @Observable

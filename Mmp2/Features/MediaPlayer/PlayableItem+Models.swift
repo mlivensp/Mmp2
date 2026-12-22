@@ -23,18 +23,25 @@ extension PlayableItem {
     }
 
     init?(clip: Clip, url: URL, playback: Playback? = nil) {
-        let start: Double?
-        let end: Double?
+        var start: Double? = nil
+        var end: Double? = nil
         
-        do {
-            let (startSeconds, endSeconds) = try PlayableItem.guardedConvertMeasuresToTimes(startMeasure: clip.firstMeasure, endMeasure: clip.lastMeasure, measure1Start: clip.source.measure1Start, bpm: clip.bpm)
-            start = startSeconds
-            end = endSeconds
-        } catch {
-            Log.playback.error("Failed to calculate start/end clip times: \(error.localizedDescription)")
-            start = nil
-            end = nil
+        if let firstMeasure = clip.firstMeasure,
+           let lastMeasure = clip.lastMeasure,
+           let measure1Start = clip.source.measure1Start,
+           let bpm = clip.bpm {
+            do {
+                let (startSeconds, endSeconds) = try PlayableItem.guardedConvertMeasuresToTimes(startMeasure: firstMeasure, endMeasure: lastMeasure, measure1Start: measure1Start, bpm: bpm)
+                start = startSeconds
+                end = endSeconds
+            } catch {
+                Log.playback.error("Failed to calculate start/end clip times: \(error.localizedDescription)")
+            }
+        } else {
+            start = clip.startSeconds
+            end = clip.endSeconds
         }
+        
         self.init(
             reference: .clip(clip),
             url: url,
@@ -49,11 +56,7 @@ extension PlayableItem {
         parts.map { $0 ?? "?" }.joined(separator: " • ")
     }
     
-    static func guardedConvertMeasuresToTimes(startMeasure: Int?, endMeasure: Int?, measure1Start: Double?, bpm: Int?) throws -> (start: Double, end: Double) {
-        guard let startMeasure else { throw AppError.invalidStartMeasure }
-        guard let endMeasure else { throw AppError.invalidEndMeasure }
-        guard let measure1Start else { throw AppError.invalidMeasure1Start }
-        guard let bpm else { throw AppError.invalidBPM }
+    static func guardedConvertMeasuresToTimes(startMeasure: Int, endMeasure: Int, measure1Start: Double, bpm: Int) throws -> (start: Double, end: Double) {
         guard bpm > 0 else { throw AppError.invalidBPM }
         return try PlayableItem.convertMeasuresToTimes(startMeasure: startMeasure, endMeasure: endMeasure, bpm: bpm, measure1Start: measure1Start)
     }

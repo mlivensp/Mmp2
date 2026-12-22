@@ -15,7 +15,7 @@ import os
 struct Mmp2App: App {
     private static let modelContainer: ModelContainer = {
         let schema = SchemaV1.schema
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
         
         do {
             let container = try ModelContainer(for: schema, configurations: [modelConfiguration])
@@ -43,39 +43,6 @@ struct Mmp2App: App {
         WindowGroup {
             RootView(appRootManager: appRootManager, modelContext: modelContext)
                 .preferredColorScheme(AppTheme.getColorScheme(context: modelContext))
-                .fileImporter(
-                    isPresented: $appRootManager.showImportCatalog,
-                    allowedContentTypes: [.json],
-                    allowsMultipleSelection: false) { result in
-                        if useImportService {
-                            switch result {
-                            case .success(let urls):
-                                guard let url = urls.first else { return }
-                                do {
-                                    guard url.startAccessingSecurityScopedResource() else {
-                                        throw CocoaError(.fileReadNoPermission)
-                                    }
-
-                                    defer {
-                                        url.stopAccessingSecurityScopedResource()
-                                    }
-                                    
-                                    try modelContext.deleteAllData()
-                                    let data = try Data(contentsOf: url)
-                                    let importService = ImportService(context: modelContext)
-                                    try importService.importFile(from: data)
-                                } catch {
-                                    let message = "Import failed: \(error.localizedDescription)"
-                                    Log.import.error("\(message)")
-                                    appRootManager.errorMessage = message
-                                }
-                            case .failure(let error):
-                                let message = "Import failed: \(error.localizedDescription)"
-                                Log.import.error("\(message)")
-                                appRootManager.errorMessage = message
-                            }
-                        }
-                    }
                     .fileImporter(
                         isPresented: $appRootManager.showLocateSources,
                         allowedContentTypes: [.folder],
@@ -135,7 +102,44 @@ struct Mmp2App: App {
                                 Button("OK") { }
                             } message: {
                                 Text(appRootManager.errorMessage ?? "")
-                            }        }
+                            }
+                            .overlay {
+                                Color.clear
+                                    .fileImporter(
+                                        isPresented: $appRootManager.showImportCatalog,
+                                        allowedContentTypes: [.json],
+                                        allowsMultipleSelection: false) { result in
+                                            if useImportService {
+                                                switch result {
+                                                case .success(let urls):
+                                                    guard let url = urls.first else { return }
+                                                    do {
+                                                        guard url.startAccessingSecurityScopedResource() else {
+                                                            throw CocoaError(.fileReadNoPermission)
+                                                        }
+
+                                                        defer {
+                                                            url.stopAccessingSecurityScopedResource()
+                                                        }
+                                                        
+                                                        try modelContext.deleteAllData()
+                                                        let data = try Data(contentsOf: url)
+                                                        let importService = ImportService(context: modelContext)
+                                                        try importService.importFile(from: data)
+                                                    } catch {
+                                                        let message = "Import failed: \(error.localizedDescription)"
+                                                        Log.import.error("\(message)")
+                                                        appRootManager.errorMessage = message
+                                                    }
+                                                case .failure(let error):
+                                                    let message = "Import failed: \(error.localizedDescription)"
+                                                    Log.import.error("\(message)")
+                                                    appRootManager.errorMessage = message
+                                                }
+                                            }
+                                        }
+                            }
+        }
         .modelContainer(Self.modelContainer)
         .environment(appRootManager)
         .commands {

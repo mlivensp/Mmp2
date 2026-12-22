@@ -22,10 +22,16 @@ struct PlaylistEditForm: View {
     @State private var showingPlaylistItemEditSheet = false
     @State private var editingPlaylistItem: PlaylistItemViewModel?
     @State private var isPresentingNotes = false
+    
+    @State private var missingMediaName = ""
+    @State private var isShowingMissingMediaAlert = false
+    @Binding private var playRequest: Int
+
     @State private var navigationGuard = NavigationGuard()
 
-    init(playlist: Playlist, context: ModelContext) {
+    init(playlist: Playlist, context: ModelContext, playRequest: Binding<Int>) {
         _vm = State(initialValue: PlaylistEditView.ViewModel(playlist: playlist, context: context))
+        _playRequest = playRequest
     }
     
     var body: some View {
@@ -236,6 +242,19 @@ struct PlaylistEditForm: View {
         .sheet(isPresented: $isPresentingNotes) {
             NotesSheet($vm.notes)
         }
+        .onChange(of: playRequest) { _, _ in
+            requestNavigation {
+                appRootManager.play(playlist: vm.playlist)
+            }
+        }
+        .alert(
+            "Missing Media",
+            isPresented: $isShowingMissingMediaAlert) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                let message = "The media file for \(missingMediaName) is not available."
+                Text(message)
+            }
     }
     
     private func addPlaylistItem() {
@@ -269,12 +288,22 @@ private extension PlaylistEditForm {
                 guard let playlistItemVM = selectedPlaylistItem else { return }
                 
                 if let source = playlistItemVM.playlistItem.source {
-                    requestNavigation {
-                        appRootManager.play(source: source)
+                    if source.pathIsValid {
+                        requestNavigation {
+                            appRootManager.play(source: source)
+                        }
+                    } else {
+                        missingMediaName = source.primitiveName
+                        isShowingMissingMediaAlert = true
                     }
                 } else if let clip = playlistItemVM.playlistItem.clip {
-                    requestNavigation {
-                        appRootManager.play(clip: clip)
+                    if clip.source.pathIsValid {
+                        requestNavigation {
+                            appRootManager.play(clip: clip)
+                        }
+                    } else {
+                        missingMediaName = clip.source.primitiveName
+                        isShowingMissingMediaAlert = true
                     }
                 }
             } label: {

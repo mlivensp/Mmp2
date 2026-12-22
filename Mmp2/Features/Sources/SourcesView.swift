@@ -15,11 +15,13 @@ struct SourcesView: View {
     
     let collection: MediaCollection
     
-    @State var sourceToDelete: Source?
+    @State var currentSource: Source?
     @State var isDeletingSource = false
     
-    @State var clipToDelete: Clip?
+    @State var currentClip: Clip?
     @State var isDeletingClip = false
+    
+    @State private var isShowingInvalidPathAlert = false
     
     var body: some View {
         VStack {
@@ -31,22 +33,40 @@ struct SourcesView: View {
             
             SourcesList(
                 collection: collection,
-                onSourceTapped: { appRootManager.play(source: $0) },
+                onSourceTapped: { source in
+                    if source.pathIsValid {
+                        appRootManager.play(source: source)
+                    } else {
+                        currentSource = source
+                        currentClip = nil
+                        isShowingInvalidPathAlert = true
+                    }
+                },
                 onAddClip: { source in
                     let clip = Clip.makeDraft(source: source)
                     appRootManager.editClip(clip, of: source)
                 },
                 onSourceEdit: { source in
-                    appRootManager.editSource(source, in: source.mediaCollection) },
+                    appRootManager.editSource(source, in: source.mediaCollection)
+                },
                 onSourceDelete: { source in
-                    sourceToDelete = source
+                    currentSource = source
                     isDeletingSource = true
                 },
-                onClipTapped:   { appRootManager.play(clip: $0) },
+                onClipTapped: { clip in
+                    if clip.source.pathIsValid {
+                        appRootManager.play(clip: clip)
+                    } else {
+                        currentClip = clip
+                        currentSource = nil
+                        isShowingInvalidPathAlert = true
+                    }
+                },
                 onClipEdit: { clip in
-                    appRootManager.editClip(clip, of: clip.source) },
+                    appRootManager.editClip(clip, of: clip.source)
+                },
                 onClipDelete: { clip in
-                    clipToDelete = clip
+                    currentClip = clip
                     isDeletingClip = true
                 }
             )
@@ -57,17 +77,17 @@ struct SourcesView: View {
             "Delete Source",
             isPresented: $isDeletingSource) {
                 Button("Delete", role: .destructive) {
-                    if let source = sourceToDelete {
+                    if let source = currentSource {
                         modelContext.delete(source)
-                        sourceToDelete = nil
+                        currentSource = nil
                     }
                 }
                 
                 Button("Cancel", role: .cancel) {
-                    sourceToDelete = nil
+                    currentSource = nil
                 }
             } message: {
-                if let source = sourceToDelete {
+                if let source = currentSource {
                     Text(
                         "Delete \(source.primitiveName)? This cannot be undone."
                     )
@@ -77,22 +97,34 @@ struct SourcesView: View {
                 "Delete Clip",
                 isPresented: $isDeletingClip) {
                     Button("Delete", role: .destructive) {
-                        if let clip = clipToDelete {
+                        if let clip = currentClip {
                             modelContext.delete(clip)
-                            clipToDelete = nil
+                            currentClip = nil
                         }
                     }
                     
                     Button("Cancel", role: .cancel) {
-                        clipToDelete = nil
+                        currentClip = nil
                     }
                 } message: {
-                    if let clip = clipToDelete {
+                    if let clip = currentClip {
                         Text(
                             "Delete \(clip.primitiveName)? This cannot be undone."
                         )
                     }
                 }
+                .alert(
+                    "Missing Media",
+                    isPresented: $isShowingInvalidPathAlert) {
+                        Button("OK", role: .cancel) { }
+                    } message: {
+                        let name = currentSource?.primitiveName
+                            ?? currentClip?.primitiveName
+                            ?? "<Unknown Media>"
+                        
+                        let message = "The media file for \(name) is not available."
+                        Text(message)
+                    }
     }
 }
 
