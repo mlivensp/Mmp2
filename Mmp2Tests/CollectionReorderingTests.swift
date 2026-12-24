@@ -5,7 +5,7 @@
 //  Created by Michael Livenspargar on 11/7/26.
 //
 
-@testable import Mmp2
+@testable import Mmp
 import Foundation
 import Testing
 import SwiftData
@@ -17,7 +17,8 @@ struct CollectionEditorSourceAdditionTests {
     func savedNewSourceAppears(grouped: Bool) throws {
         let context = try TestModelContext().context
         let collection = MediaCollection(name: "Collection")
-        let group = SourceGroup(name: "Group", sortOrder: 1, mediaCollection: collection)
+        let group = SourceGroup(name: "Group", sortOrder: 1)
+        collection.sourceGroups.append(group)
         let existing = Source.makeDraft(name: "Existing", sortOrder: 1, mediaCollection: collection)
         context.insert(collection)
         context.insert(group)
@@ -34,7 +35,7 @@ struct CollectionEditorSourceAdditionTests {
         if grouped {
             sourceVM.sourceGroup = group
         }
-        #expect(try sourceVM.save())
+        try sourceVM.save()
 
         let savedRevision = UUID()
         vm.finishAddingSource(revision: savedRevision)
@@ -77,16 +78,15 @@ struct CollectionReorderingTests {
         let mediaCollection = MediaCollection.makeDraft()
         let groupA = makeGroup(
             name: "A",
-            sortOrder: 1,
-            mediaCollection: mediaCollection
+            sortOrder: 1
         )
 
         let groupB = makeGroup(
             name: "B",
-            sortOrder: 2,
-            mediaCollection: mediaCollection
+            sortOrder: 2
         )
 
+        mediaCollection.sourceGroups.append(contentsOf: [groupA, groupB])
         let rows: [CollectionRow] = [
             .group(groupA),
             .group(groupB)
@@ -106,10 +106,10 @@ struct CollectionReorderingTests {
 
         let groupA = makeGroup(
             name: "A",
-            sortOrder: 1,
-            mediaCollection: mediaCollection
+            sortOrder: 1
         )
 
+        mediaCollection.sourceGroups.append(groupA)
         let rows: [CollectionRow] = [
             .group(groupA)
         ]
@@ -126,11 +126,10 @@ struct CollectionReorderingTests {
 
         let groupA = makeGroup(
             name: "A",
-            sortOrder: 1,
-            mediaCollection: mediaCollection
+            sortOrder: 1
         )
 
-
+        mediaCollection.sourceGroups.append(groupA)
         let rows: [CollectionRow] = [
             .group(groupA)
         ]
@@ -148,10 +147,10 @@ struct CollectionReorderingTests {
 
         let group = makeGroup(
             name: "Group",
-            sortOrder: 1,
-            mediaCollection: mediaCollection
+            sortOrder: 1
         )
 
+        mediaCollection.sourceGroups.append(group)
         let source = makeSource(
             name: "Source",
             sortOrder: 2,
@@ -184,11 +183,10 @@ struct CollectionReorderingTests {
 
         let group = makeGroup(
             name: "Group",
-            sortOrder: 2,
-            mediaCollection: mediaCollection
+            sortOrder: 2
         )
 
-
+        mediaCollection.sourceGroups.append(group)
         let rows: [CollectionRow] = [
             .ungroupedSource(source),
             .group(group)
@@ -208,10 +206,10 @@ struct CollectionReorderingTests {
 
         let group = makeGroup(
             name: "Group",
-            sortOrder: 1,
-            mediaCollection: mediaCollection
+            sortOrder: 1
         )
 
+        mediaCollection.sourceGroups.append(group)
         let source1 = makeSource(
             name: "1",
             sortOrder: 1,
@@ -247,10 +245,10 @@ struct CollectionReorderingTests {
 
         let group = makeGroup(
             name: "Group",
-            sortOrder: 1,
-            mediaCollection: mediaCollection
+            sortOrder: 1
         )
 
+        mediaCollection.sourceGroups.append(group)
         let source = makeSource(
             name: "1",
             sortOrder: 1,
@@ -277,10 +275,10 @@ struct CollectionReorderingTests {
 
         let group = makeGroup(
             name: "Group",
-            sortOrder: 1,
-            mediaCollection: mediaCollection
+            sortOrder: 1
         )
 
+        mediaCollection.sourceGroups.append(group)
         let source = makeSource(
             name: "1",
             sortOrder: 1,
@@ -307,16 +305,15 @@ struct CollectionReorderingTests {
 
         let groupA = makeGroup(
             name: "A",
-            sortOrder: 1,
-            mediaCollection: mediaCollection
+            sortOrder: 1
         )
 
         let groupB = makeGroup(
             name: "B",
-            sortOrder: 2,
-            mediaCollection: mediaCollection
+            sortOrder: 2
         )
 
+        mediaCollection.sourceGroups.append(contentsOf: [groupA, groupB])
         let source1 = makeSource(
             name: "1",
             sortOrder: 1,
@@ -353,9 +350,10 @@ struct CollectionReorderingTests {
 
         let group = makeGroup(
             name: "Group A",
-            sortOrder: 1,
-            mediaCollection: mediaCollection
+            sortOrder: 1
         )
+        
+        mediaCollection.sourceGroups.append(group)
 
         let source = makeSource(
             name: "Source A",
@@ -382,10 +380,11 @@ struct CollectionReorderingTests {
     @Test
     func repeatedMoveUpProducesExpectedOrdering() async throws {
         let mediaCollection = MediaCollection.makeDraft()
-        let group1 = makeGroup(name: "GroupA", sortOrder: 1, mediaCollection: mediaCollection)
-        let group2 = makeGroup(name: "GroupB", sortOrder: 2, mediaCollection: mediaCollection)
-        let group3 = makeGroup(name: "GroupC", sortOrder: 3, mediaCollection: mediaCollection)
+        let group1 = makeGroup(name: "GroupA", sortOrder: 1)
+        let group2 = makeGroup(name: "GroupB", sortOrder: 2)
+        let group3 = makeGroup(name: "GroupC", sortOrder: 3,)
 
+        mediaCollection.sourceGroups.append(contentsOf: [group1, group2, group3])
         let rows: [CollectionRow] = [
             .group(group1),
             .group(group2),
@@ -404,13 +403,11 @@ struct CollectionReorderingTests {
     
     private func makeGroup(
         name: String,
-        sortOrder: Int,
-        mediaCollection: MediaCollection) -> SourceGroup {
+        sortOrder: Int) -> SourceGroup {
 
         SourceGroup(
             name: name,
-            sortOrder: sortOrder,
-            mediaCollection: mediaCollection
+            sortOrder: sortOrder
         )
     }
 

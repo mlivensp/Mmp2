@@ -6,7 +6,7 @@
 //
 
 import Testing
-@testable import Mmp2
+@testable import Mmp
 
 @Suite("PlaybackProgressionViewModel")
 struct PlaybackProgressionViewModelTests {
@@ -343,7 +343,7 @@ struct PlaybackProgressionViewModelTests {
     @Test("apply copies values to PlaybackStepwise when valid")
     func applyCopiesValues() throws {
         let vm = makeVM(start: 60, increment: 5, max: 120, timesToPlayEach: 3)
-        let model = Mmp2.PlaybackProgression(start: 1, increment: 1, max: 1, timesToPlayEach: 1)
+        let model = Mmp.PlaybackProgression(start: 1, increment: 1, max: 1, timesToPlayEach: 1)
 
         vm.startString = "70"
         vm.incrementString = "10"
@@ -361,7 +361,7 @@ struct PlaybackProgressionViewModelTests {
     @Test("apply throws and leaves model untouched when state is invalid")
     func applyThrowsWhenInvalid() {
         let vm = makeVM(start: 60, increment: 5, max: 120, timesToPlayEach: 3)
-        let model = Mmp2.PlaybackProgression(start: 1, increment: 2, max: 3, timesToPlayEach: 4)
+        let model = Mmp.PlaybackProgression(start: 1, increment: 2, max: 3, timesToPlayEach: 4)
 
         vm.maxString = "nope"
 

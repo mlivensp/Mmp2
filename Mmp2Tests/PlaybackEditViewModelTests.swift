@@ -1,6 +1,6 @@
 import Testing
 import SwiftData
-@testable import Mmp2
+@testable import Mmp
 
 @MainActor
 @Suite("PlaybackEditViewModel")
@@ -151,11 +151,11 @@ struct PlaybackEditViewModelTests {
     
     // MARK: - Helpers
     
-    private func makeModel(timesToPlay: Int) -> Mmp2.Playback {
-        Mmp2.Playback(timesToPlay: timesToPlay)
+    private func makeModel(timesToPlay: Int) -> Mmp.Playback {
+        Mmp.Playback(timesToPlay: timesToPlay)
     }
     
-    private func appliedTimesToPlay(_ vm: Mmp2.PlaybackEditViewModel) throws -> Int? {
+    private func appliedTimesToPlay(_ vm: Mmp.PlaybackEditViewModel) throws -> Int? {
         let model = makeModel(timesToPlay: 1)
         try vm.apply(to: model, context: context)
         return model.timesToPlay

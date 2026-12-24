@@ -5,7 +5,7 @@
 //  Created by Michael Livenspargar on 11/12/26.
 //
 
-@testable import Mmp2
+@testable import Mmp
 import Testing
 
 @Suite("SequenceSequencerTests", .serialized)

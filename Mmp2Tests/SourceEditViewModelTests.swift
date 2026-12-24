@@ -7,7 +7,7 @@
 
 import Testing
 import SwiftData
-@testable import Mmp2
+@testable import Mmp
 
 @Suite("SourceEditView.ViewModel")
 struct SourceEditViewModelTests {
@@ -33,13 +33,15 @@ struct SourceEditViewModelTests {
         func groupChangesAppearInSourceList() throws {
             let context = try TestModelContext().context
             let collection = MediaCollection(name: "Collection")
-            let firstGroup = SourceGroup(name: "First", sortOrder: 1, mediaCollection: collection)
-            let secondGroup = SourceGroup(name: "Second", sortOrder: 2, mediaCollection: collection)
+            let firstGroup = SourceGroup(name: "First", sortOrder: 1)
+            collection.sourceGroups.append(firstGroup)
+            let secondGroup = SourceGroup(name: "Second", sortOrder: 2)
+            collection.sourceGroups.append(secondGroup)
             let source = Source.makeDraft(name: "Source", sortOrder: 2, mediaCollection: collection)
             let otherSource = Source.makeDraft(name: "Other", sortOrder: 1, mediaCollection: collection, sourceGroup: firstGroup)
             context.insert(collection)
-            context.insert(firstGroup)
-            context.insert(secondGroup)
+//            context.insert(firstGroup)
+//            context.insert(secondGroup)
             context.insert(source)
             context.insert(otherSource)
             try context.save()
@@ -102,9 +104,10 @@ struct SourceEditViewModelTests {
 
         var sourceGroup: SourceGroup?
         if let sourceGroupName {
-            sourceGroup = SourceGroup(name: sourceGroupName, sortOrder: 1, isExpanded: false, mediaCollection: collection)
-            context.insert(sourceGroup!)
-            collection.sourceGroups.append(sourceGroup!)
+            let group = SourceGroup(name: sourceGroupName, sortOrder: 1, isExpanded: false)
+            collection.sourceGroups.append(group)
+            context.insert(group)
+            sourceGroup = group
         }
 //
 //        let media = Media(
@@ -127,14 +130,15 @@ struct SourceEditViewModelTests {
             measure1Start: measure1Start,
             isFavorite: isFavorite,
             isExpanded: false,
-            notes: notes,
             bpm: bpm,
+            path: "/tmp/test.mp3",
+            bookmark: nil,
             duration: 120.0,
+            pathIsValid: false,
+            isArchived: false,
             lastPlayed: nil,
             numberTimesPlayed: 0,
-            path: "/tmp/test.mp3",
-            pathIsValid: false,
-            bookmark: nil,
+            notes: notes,
             mediaCollection: collection,
             playback: playback,
             sourceGroup: sourceGroup
@@ -205,14 +209,12 @@ struct SourceEditViewModelTests {
         )
 
         #expect(vm.name == "Song 1")
-        #expect(vm.sortOrderString == "7")
         #expect(vm.measure1StartString == TimeFormatter.shared.string(from: 12.5))
         #expect(vm.bpmString == "128")
         #expect(vm.isFavorite == true)
         #expect(vm.notes == "favorite track")
         #expect(vm.nameError == nil)
         #expect(vm.bpmError == nil)
-        #expect(vm.sortOrderError == nil)
         #expect(vm.measure1StartError == nil)
         #expect(vm.isValid)
     }
@@ -288,35 +290,6 @@ struct SourceEditViewModelTests {
         #expect(!vm.isValid)
     }
 
-    // MARK: - Sort order validation
-
-    @Test("sortOrder requires a value")
-    func sortOrderRequiresValue() throws {
-        let vm = try makeViewModel()
-        vm.sortOrderString = ""
-
-        #expect(vm.sortOrderError == "Sort Order is a required field.")
-        #expect(!vm.isValid)
-    }
-
-    @Test("sortOrder accepts valid integer")
-    func sortOrderAcceptsValidInt() throws {
-        let vm = try makeViewModel()
-        vm.sortOrderString = "9"
-
-        #expect(vm.sortOrder == 9)
-        #expect(vm.sortOrderError == nil)
-    }
-
-    @Test("sortOrder rejects non-numeric input")
-    func sortOrderRejectsInvalidInput() throws {
-        let vm = try makeViewModel()
-        vm.sortOrderString = "three"
-
-        #expect(vm.sortOrderError == "Sort Order must be a number >= 0.")
-        #expect(!vm.isValid)
-    }
-
     // MARK: - Measure 1 start validation
 
     @Test("measure1Start accepts empty string")
@@ -357,13 +330,11 @@ struct SourceEditViewModelTests {
 
         vm.name = "Valid Source"
         vm.bpmString = "110"
-        vm.sortOrderString = "3"
         vm.measure1StartString = "00:00:08"
 
         #expect(vm.validate())
         #expect(vm.nameError == nil)
         #expect(vm.bpmError == nil)
-        #expect(vm.sortOrderError == nil)
         #expect(vm.measure1StartError == nil)
         #expect(vm.isValid)
     }
@@ -373,7 +344,6 @@ struct SourceEditViewModelTests {
         let vm = try makeViewModel(name: "Unique Source")
         vm.name = ""
         vm.bpmString = "abc"
-        vm.sortOrderString = ""
         vm.measure1StartString = "nope"
 
         let result = vm.validate()
@@ -381,7 +351,6 @@ struct SourceEditViewModelTests {
         #expect(result == false)
         #expect(vm.nameError == "Name is required.")
         #expect(vm.bpmError == "BPM must be a valid whole number.")
-        #expect(vm.sortOrderError == "Sort Order is a required field.")
         #expect(vm.measure1StartError == "Measure 1 Start must be empty or a valid time string.")
     }
 
@@ -420,17 +389,14 @@ struct SourceEditViewModelTests {
 
         vm.name = "Updated Name"
         vm.bpmString = "120"
-        vm.sortOrderString = "8"
         vm.measure1StartString = "00:00:10"
         vm.isFavorite = true
         vm.notes = "Changed"
 
-        let result = try vm.save()
+        try vm.save()
 
-        #expect(result == true)
         #expect(fixture.source.primitiveName == "Updated Name")
         #expect(fixture.source.bpm == 120)
-        #expect(fixture.source.sortOrder == 8)
         #expect(fixture.source.measure1Start == 10.0)
         #expect(fixture.source.isFavorite == true)
         #expect(fixture.source.notes == "Changed")
@@ -447,7 +413,6 @@ struct SourceEditViewModelTests {
 
         vm.name = ""
         vm.bpmString = "abc"
-        vm.sortOrderString = ""
 
         #expect(throws: Error.self) {
             _ = try vm.save()
@@ -455,6 +420,5 @@ struct SourceEditViewModelTests {
 
         #expect(fixture.source.primitiveName == "Original")
         #expect(fixture.source.bpm == 90)
-        #expect(fixture.source.sortOrder == 3)
     }
 }

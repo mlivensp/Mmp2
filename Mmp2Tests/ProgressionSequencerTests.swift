@@ -6,7 +6,7 @@
 //
 
 import Testing
-@testable import Mmp2
+@testable import Mmp
 
 @MainActor
 struct ProgressionSequencerTests {

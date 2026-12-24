@@ -1,4 +1,4 @@
-@testable import Mmp2
+@testable import Mmp
 import SwiftUI
 import Testing
 

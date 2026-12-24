@@ -6,14 +6,16 @@
 //
 
 import Testing
-@testable import Mmp2
+@testable import Mmp
 
+@MainActor
 @Suite
 struct PlaybackSequencesViewModelTests {
 
     private func makeSequence(
         playOrder: Int,
-        value: Int
+        value: Int,
+        timesToPlay: Int? = nil
     ) -> PlaybackSequence {
         PlaybackSequence(
             playOrder: playOrder,

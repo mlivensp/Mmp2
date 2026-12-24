@@ -13,7 +13,6 @@ struct PlaybackSequencesView: View {
     var isBPM: Bool
     
     var body: some View {
-        let _ = print("PlaybackSequencesView body")
         GroupBox("Sequence")
         {
             HStack(spacing: 0) {

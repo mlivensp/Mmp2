@@ -6,7 +6,7 @@
 //
 
 import Testing
-@testable import Mmp2
+@testable import Mmp
 
 @Suite("PlaybackConstantViewModel")
 struct PlaybackConstantViewModelTests {
@@ -136,11 +136,11 @@ struct PlaybackConstantViewModelTests {
     
     // MARK: - Helpers
     
-    private func makeModel(rate: Int) -> Mmp2.PlaybackConstant {
-        Mmp2.PlaybackConstant(value: rate)
+    private func makeModel(rate: Int) -> Mmp.PlaybackConstant {
+        Mmp.PlaybackConstant(value: rate)
     }
     
-    private func appliedRate(_ vm: Mmp2.PlaybackConstantViewModel) throws -> Int {
+    private func appliedRate(_ vm: Mmp.PlaybackConstantViewModel) throws -> Int {
         let model = makeModel(rate: -1)
         try vm.apply(to: model)
         return model.value

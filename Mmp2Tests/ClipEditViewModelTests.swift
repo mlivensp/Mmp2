@@ -8,7 +8,7 @@
 import Testing
 import Foundation
 import SwiftData
-@testable import Mmp2
+@testable import Mmp
 
 @MainActor
 @Suite("ClipEditViewContent.ViewModel", .serialized)
@@ -277,9 +277,8 @@ struct ClipEditViewModelTests {
         let f = try Fixture(name: "Original")
         f.vm.name = ""
 
-        let saved = try f.vm.save()
+        try f.vm.save()
 
-        #expect(!saved)
         #expect(f.clip.primitiveName == "Original")
     }
 
@@ -294,9 +293,8 @@ struct ClipEditViewModelTests {
         f.vm.isFavorite = true
         f.vm.notes = ""
 
-        let saved = try f.vm.save()
+        try f.vm.save()
 
-        #expect(saved)
         #expect(f.clip.primitiveName == "Updated")
         #expect(f.clip.bpm == 90)
         #expect(f.clip.startSeconds == 3)
@@ -326,9 +324,8 @@ struct ClipEditViewModelTests {
         f.vm.startMeasureString = "2"
         f.vm.endMeasureString = "6"
 
-        let saved = try f.vm.save()
+        try f.vm.save()
 
-        #expect(saved)
         #expect(f.clip.firstMeasure == 2)
         #expect(f.clip.lastMeasure == 6)
     }

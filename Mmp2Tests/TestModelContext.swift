@@ -7,7 +7,7 @@
 
 import Foundation
 import SwiftData
-@testable import Mmp2
+@testable import Mmp
 
 @MainActor
 struct TestModelContext {

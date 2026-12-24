@@ -6,7 +6,7 @@
 //
 
 import Testing
-@testable import Mmp2
+@testable import Mmp
 
 @Suite
 struct PlaybackSequenceViewModelTests {
@@ -35,7 +35,11 @@ struct PlaybackSequenceViewModelTests {
             timesToPlay: 5
         )
 
-        let vm = PlaybackSequenceViewModel(sequence: sequence)
+        let playbackSequencesViewModel = PlaybackSequencesViewModel(sequences: [sequence])
+        guard let vm = playbackSequencesViewModel.sequenceVMs.first else {
+            Issue.record("missing sequence viewmodel")
+            return
+        }
 
         #expect(vm.value == 140)
         #expect(vm.timesToPlay == 5)
@@ -45,8 +49,9 @@ struct PlaybackSequenceViewModelTests {
 
     @Test
     func init_nilTimesToPlayProducesEmptyString() {
+        let sequencesVM = PlaybackSequencesViewModel(sequences: [])
         let vm = PlaybackSequenceViewModel(
-            sequence: makeSequence(timesToPlay: nil)
+            sequence: makeSequence(timesToPlay: nil), validateTimesToPlayEmptyIsLast: sequencesVM.validateOnlyLastSequenceHasEmptyTimesToPlay
         )
 
         #expect(vm.timesToPlay == nil)
@@ -57,8 +62,10 @@ struct PlaybackSequenceViewModelTests {
 
     @Test
     func validateValue_acceptsPositiveInteger() {
+        let sequencesVM = PlaybackSequencesViewModel(sequences: [])
         let vm = PlaybackSequenceViewModel(
-            sequence: makeSequence()
+            sequence: makeSequence(),
+            validateTimesToPlayEmptyIsLast: sequencesVM.validateOnlyLastSequenceHasEmptyTimesToPlay
         )
 
         let result = vm.validateValue("150")
@@ -74,8 +81,10 @@ struct PlaybackSequenceViewModelTests {
 
     @Test
     func validateValue_rejectsEmpty() {
+        let sequencesVM = PlaybackSequencesViewModel(sequences: [])
         let vm = PlaybackSequenceViewModel(
-            sequence: makeSequence()
+            sequence: makeSequence(),
+            validateTimesToPlayEmptyIsLast: sequencesVM.validateOnlyLastSequenceHasEmptyTimesToPlay
         )
 
         let result = vm.validateValue("")
@@ -91,8 +100,10 @@ struct PlaybackSequenceViewModelTests {
 
     @Test
     func validateValue_rejectsZero() {
+        let sequencesVM = PlaybackSequencesViewModel(sequences: [])
         let vm = PlaybackSequenceViewModel(
-            sequence: makeSequence()
+            sequence: makeSequence(),
+            validateTimesToPlayEmptyIsLast: sequencesVM.validateOnlyLastSequenceHasEmptyTimesToPlay
         )
 
         let result = vm.validateValue("0")
@@ -108,8 +119,10 @@ struct PlaybackSequenceViewModelTests {
 
     @Test
     func validateValue_rejectsNegativeNumber() {
+        let sequencesVM = PlaybackSequencesViewModel(sequences: [])
         let vm = PlaybackSequenceViewModel(
-            sequence: makeSequence()
+            sequence: makeSequence(),
+            validateTimesToPlayEmptyIsLast: sequencesVM.validateOnlyLastSequenceHasEmptyTimesToPlay
         )
 
         let result = vm.validateValue("-5")
@@ -125,8 +138,10 @@ struct PlaybackSequenceViewModelTests {
 
     @Test
     func validateValue_rejectsNonNumeric() {
+        let sequencesVM = PlaybackSequencesViewModel(sequences: [])
         let vm = PlaybackSequenceViewModel(
-            sequence: makeSequence()
+            sequence: makeSequence(),
+            validateTimesToPlayEmptyIsLast: sequencesVM.validateOnlyLastSequenceHasEmptyTimesToPlay
         )
 
         let result = vm.validateValue("abc")
@@ -144,8 +159,10 @@ struct PlaybackSequenceViewModelTests {
 
     @Test
     func validateTimesToPlay_acceptsEmpty() {
+        let sequencesVM = PlaybackSequencesViewModel(sequences: [])
         let vm = PlaybackSequenceViewModel(
-            sequence: makeSequence()
+            sequence: makeSequence(),
+            validateTimesToPlayEmptyIsLast: sequencesVM.validateOnlyLastSequenceHasEmptyTimesToPlay
         )
 
         let result = vm.validateTimesToPlay("")
@@ -161,8 +178,10 @@ struct PlaybackSequenceViewModelTests {
 
     @Test
     func validateTimesToPlay_acceptsPositiveInteger() {
+        let sequencesVM = PlaybackSequencesViewModel(sequences: [])
         let vm = PlaybackSequenceViewModel(
-            sequence: makeSequence()
+            sequence: makeSequence(),
+            validateTimesToPlayEmptyIsLast: sequencesVM.validateOnlyLastSequenceHasEmptyTimesToPlay
         )
 
         let result = vm.validateTimesToPlay("3")
@@ -178,8 +197,10 @@ struct PlaybackSequenceViewModelTests {
 
     @Test
     func validateTimesToPlay_rejectsZero() {
+        let sequencesVM = PlaybackSequencesViewModel(sequences: [])
         let vm = PlaybackSequenceViewModel(
-            sequence: makeSequence()
+            sequence: makeSequence(),
+            validateTimesToPlayEmptyIsLast: sequencesVM.validateOnlyLastSequenceHasEmptyTimesToPlay
         )
 
         let result = vm.validateTimesToPlay("0")
@@ -197,8 +218,10 @@ struct PlaybackSequenceViewModelTests {
 
     @Test
     func valueString_updatesValueWhenValid() {
+        let sequencesVM = PlaybackSequencesViewModel(sequences: [])
         let vm = PlaybackSequenceViewModel(
-            sequence: makeSequence()
+            sequence: makeSequence(),
+            validateTimesToPlayEmptyIsLast: sequencesVM.validateOnlyLastSequenceHasEmptyTimesToPlay
         )
 
         vm.valueString = "180"
@@ -209,8 +232,10 @@ struct PlaybackSequenceViewModelTests {
 
     @Test
     func valueString_setsErrorWhenInvalid() {
+        let sequencesVM = PlaybackSequencesViewModel(sequences: [])
         let vm = PlaybackSequenceViewModel(
-            sequence: makeSequence()
+            sequence: makeSequence(),
+            validateTimesToPlayEmptyIsLast: sequencesVM.validateOnlyLastSequenceHasEmptyTimesToPlay
         )
 
         vm.valueString = "-1"
@@ -220,8 +245,10 @@ struct PlaybackSequenceViewModelTests {
 
     @Test
     func timesToPlayString_updatesTimesToPlayWhenValid() {
+        let sequencesVM = PlaybackSequencesViewModel(sequences: [])
         let vm = PlaybackSequenceViewModel(
-            sequence: makeSequence()
+            sequence: makeSequence(),
+            validateTimesToPlayEmptyIsLast: sequencesVM.validateOnlyLastSequenceHasEmptyTimesToPlay
         )
 
         vm.timesToPlayString = "4"
@@ -232,8 +259,10 @@ struct PlaybackSequenceViewModelTests {
 
     @Test
     func timesToPlayString_acceptsEmptyString() {
+        let sequencesVM = PlaybackSequencesViewModel(sequences: [])
         let vm = PlaybackSequenceViewModel(
-            sequence: makeSequence(timesToPlay: 7)
+            sequence: makeSequence(timesToPlay: 7),
+            validateTimesToPlayEmptyIsLast: sequencesVM.validateOnlyLastSequenceHasEmptyTimesToPlay
         )
 
         vm.timesToPlayString = ""
@@ -246,8 +275,10 @@ struct PlaybackSequenceViewModelTests {
 
     @Test
     func scaleRate_multipliesValue() {
+        let sequencesVM = PlaybackSequencesViewModel(sequences: [])
         let vm = PlaybackSequenceViewModel(
-            sequence: makeSequence(value: 120)
+            sequence: makeSequence(value: 120),
+            validateTimesToPlayEmptyIsLast: sequencesVM.validateOnlyLastSequenceHasEmptyTimesToPlay
         )
 
         vm.scaleRate(by: 2.0)
@@ -258,8 +289,10 @@ struct PlaybackSequenceViewModelTests {
 
     @Test
     func scaleRate_doesNothingWhenCurrentValueInvalid() {
+        let sequencesVM = PlaybackSequencesViewModel(sequences: [])
         let vm = PlaybackSequenceViewModel(
-            sequence: makeSequence(value: 120)
+            sequence: makeSequence(value: 120),
+            validateTimesToPlayEmptyIsLast: sequencesVM.validateOnlyLastSequenceHasEmptyTimesToPlay
         )
 
         vm.valueString = "abc"
@@ -285,7 +318,12 @@ struct PlaybackSequenceViewModelTests {
             timesToPlay: 2
         )
 
-        let vm = PlaybackSequenceViewModel(sequence: source)
+
+        let playbackSequencesViewModel = PlaybackSequencesViewModel(sequences: [source])
+        guard let vm = playbackSequencesViewModel.sequenceVMs.first else {
+            Issue.record("missing sequence viewmodel")
+            return
+        }
 
         vm.valueString = "200"
         vm.timesToPlayString = "6"
@@ -302,7 +340,12 @@ struct PlaybackSequenceViewModelTests {
         let source = makeSequence()
         let target = makeSequence()
 
-        let vm = PlaybackSequenceViewModel(sequence: source)
+
+        let playbackSequencesViewModel = PlaybackSequencesViewModel(sequences: [source])
+        guard let vm = playbackSequencesViewModel.sequenceVMs.first else {
+            Issue.record("missing sequence viewmodel")
+            return
+        }
 
         vm.valueString = "abc"
 
