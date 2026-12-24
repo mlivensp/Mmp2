@@ -110,7 +110,7 @@ extension SourceEditView {
         var name: String {
             get { return storedNameString }
             set {
-                storedNameString = newValue                
+                storedNameString = newValue
                 let result = validateName(storedNameString)
                 applyNameValidationResult(result)
             }
@@ -306,14 +306,14 @@ extension SourceEditView {
             source.pathIsValid = storedPathIsValid
             source.bookmark = storedBookmarkData
 
-            let sourceGroup = source.sourceGroup
+            let originalSourceGroup = source.sourceGroup
             
             // Resolve the group once.
             source.sourceGroup = storedSourceGroupString.isEmpty
                 ? nil
-            : (sourceGroup ?? findOrCreateSourceGroup(name: storedSourceGroupString))
+            : (storedSourceGroup ?? findOrCreateSourceGroup(name: storedSourceGroupString))
 
-            let reSequence = (sourceGroup != source.sourceGroup)
+            let reSequence = (originalSourceGroup != source.sourceGroup)
             
             do {
                 if source.isNew {
