@@ -20,7 +20,20 @@ struct CollectionResequencingService {
             case .group(let group):
                 sortOrder += 1
                 group.sortOrder = sortOrder
-                for source in group.sources {
+
+                // SwiftData relationship array ordering is not guaranteed.
+                // Sort deterministically so resequencing is stable across saves.
+                let groupedSources = group.sources.sorted { lhs, rhs in
+                    if lhs.sortOrder != rhs.sortOrder {
+                        return lhs.sortOrder < rhs.sortOrder
+                    }
+                    if lhs.primitiveName != rhs.primitiveName {
+                        return lhs.primitiveName < rhs.primitiveName
+                    }
+                    return String(describing: lhs.persistentModelID) < String(describing: rhs.persistentModelID)
+                }
+
+                for source in groupedSources {
                     sortOrder += 1
                     source.sortOrder = sortOrder
                 }
