@@ -35,8 +35,8 @@ struct CollectionEditSourceListView: View {
             HStack(spacing: 0) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 4) {
-                        
                         ForEach(vm.topLevelRows) { row in
+                            
                             VStack(alignment: .leading, spacing: 4) {
                                 switch row {
                                     
@@ -194,7 +194,12 @@ private extension CollectionEditSourceListView {
                 Image(systemName: "play")
             }
             .padding(.top, 24)
-            .disabled(selectedRow == nil)
+            .disabled(selectedRow == nil || {
+                if case .group = selectedRow {
+                    return true
+                }
+                return false
+            }())
 
             Button {
                 guard let row = selectedRow else {

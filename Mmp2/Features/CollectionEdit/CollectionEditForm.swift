@@ -45,10 +45,6 @@ struct CollectionEditForm: View {
                         .buttonStyle(.plain)
                     }
                 }
-                
-//                Section("Notes") {
-//                    TextField("", text: $vm.notes)
-//                }
             }
             .padding(.bottom, 8)
             
