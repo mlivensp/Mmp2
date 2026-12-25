@@ -12,16 +12,18 @@ import os
 struct CollectionEditForm: View {
     @Environment(AppRootManager.self) private var appRootManager
     @Environment(\.dismiss) private var dismiss
-
+    
     @State private var vm: CollectionEditView.ViewModel
     @State private var navigationGuard = NavigationGuard()
     
+    @State private var isEditingSourceGroup = false
+    @State private var selectedSourceGroupRow: CollectionRow?
     @State private var isPresentingNotes = false
-
+    
     init(collection: MediaCollection, context: ModelContext) {
         _vm = State(initialValue: CollectionEditView.ViewModel(collection: collection, context: context))
     }
-
+    
     var body: some View {
         VStack(spacing: 0) {
             Form {
@@ -56,7 +58,7 @@ struct CollectionEditForm: View {
                         source,
                         revision: appRootManager.sourcesListRevision
                     )
-
+                    
                     appRootManager.editSource(
                         source,
                         in: vm.mediaCollection
@@ -70,15 +72,18 @@ struct CollectionEditForm: View {
                 requestNavigation {
                     appRootManager.play(source: source)
                 }
+            } onEditSourceGroup: { collectionRow in
+                selectedSourceGroupRow = collectionRow
+                isEditingSourceGroup = true
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.top, 8)
-
+            
             Divider()
-
+            
             HStack {
                 Spacer()
-
+                
                 Button("Cancel", role: .cancel) {
                     navigationGuard.requestCancel(
                         isDirty: vm.isDirty || vm.mediaCollection.isNew,
@@ -126,6 +131,11 @@ struct CollectionEditForm: View {
         }
         .sheet(isPresented: $isPresentingNotes) {
             NotesSheet($vm.notes)
+        }
+        .sheet(isPresented: $isEditingSourceGroup) {
+            if case .group(let sourceGroup) = selectedSourceGroupRow {
+                SourceGroupEditView(sourceGroup: sourceGroup, sourceGroups: vm.mediaCollection.sourceGroups)
+            }
         }
     }
     

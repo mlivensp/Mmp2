@@ -20,7 +20,8 @@ struct CollectionEditSourceListView: View {
     let onAddSource: (Source) -> Void
     let onEditSource: (Source) -> Void
     let onPlaySource: (Source) -> Void
-    
+    let onEditSourceGroup: (CollectionRow) -> Void
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
@@ -167,7 +168,7 @@ private extension CollectionEditSourceListView {
                 guard let selectedRow else { return }
                 switch selectedRow {
                 case .group(_):
-                    return
+                    onEditSourceGroup(selectedRow)
                 case .groupedSource(let source):
                     onEditSource(source)
                 case .ungroupedSource(let source):
