@@ -15,7 +15,12 @@ struct SourceGroupEditView: View {
         _vm = State(initialValue: SourceGroupEditView.ViewModel(sourceGroup: sourceGroup, sourceGroups: sourceGroups))
     }
     var body: some View {
-        VStack {
+        VStack(alignment: .leading) {
+            Text("Group")
+                .font(.headline)
+            
+            Divider()
+            
             ErrorFieldContainer(
                 hasError: vm.nameError != nil,
                 errorMessage: vm.nameError

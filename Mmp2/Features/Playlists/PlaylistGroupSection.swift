@@ -10,7 +10,9 @@ import SwiftUI
 struct PlaylistGroupSection: View {
     let wrapper: TopLevelPlaylistGroup
     let onPlaylistTapped: (Playlist) -> Void
-    let onDelete: (Playlist) -> Void
+    let onEditPlaylistGroup: (PlaylistGroup) -> Void
+    let onDeletePlaylistGroup: (PlaylistGroup) -> Void
+    let onDeletePlaylist: (Playlist) -> Void
     let appRootManager: AppRootManager
     
     var body: some View {
@@ -22,13 +24,25 @@ struct PlaylistGroupSection: View {
                 PlaylistSection(
                     wrapper: playlistWrapper,
                     onPlaylistTapped: onPlaylistTapped,
-                    onDelete: onDelete,
+                    onDelete: onDeletePlaylist,
                     appRootManager: appRootManager
                 )
             }
         } label: {
             Label(wrapper.playlistGroup.primitiveName,
                   systemImage: "music.note.square.stack")
+        }
+        .contextMenu {
+            Button {
+                onEditPlaylistGroup(wrapper.playlistGroup)
+            } label: {
+                Label("Edit Group", systemImage: "pencil")
+            }
+            Button {
+                onDeletePlaylistGroup(wrapper.playlistGroup)
+            } label: {
+                Label("Delete Group", systemImage: "trash")
+            }
         }
     }
 }

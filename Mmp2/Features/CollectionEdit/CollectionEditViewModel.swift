@@ -181,8 +181,8 @@ extension CollectionEditView {
         func delete(row: CollectionRow) -> CollectionRow? {
             guard let index = topLevelRows.firstIndex(of: row) else { return nil }
             switch row {
-            case .group(_):
-                return row
+            case .group(let sourceGroup):
+                removeSourceGroup(sourceGroup)
             case .groupedSource(let source):
                 removeSource(source)
             case .ungroupedSource(let source):
@@ -195,6 +195,10 @@ extension CollectionEditView {
             
             let newIndex = min(index, topLevelRows.count - 1)
             return topLevelRows[newIndex]
+        }
+        
+        private func removeSourceGroup(_ sourceGroup: SourceGroup) {
+            return // this is a NOP for now
         }
         
         private func removeSource(_ source: Source) {
