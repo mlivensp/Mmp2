@@ -20,8 +20,8 @@ struct CollectionEditForm: View {
     @State private var selectedSourceGroupRow: CollectionRow?
     @State private var isPresentingNotes = false
     
-    init(collection: MediaCollection, context: ModelContext) {
-        _vm = State(initialValue: CollectionEditView.ViewModel(collection: collection, context: context))
+    init(collection: MediaCollection, modelContext: ModelContext) {
+        _vm = State(initialValue: CollectionEditView.ViewModel(collection: collection, modelContext: modelContext))
     }
     
     var body: some View {

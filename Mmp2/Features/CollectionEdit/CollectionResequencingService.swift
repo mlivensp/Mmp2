@@ -12,7 +12,7 @@ struct CollectionResequencingService {
     let context: ModelContext
     
     func resequenceSourcesAndSourceGroups(for mediaCollection: MediaCollection) throws {
-        let mediaCollectionVM = CollectionEditView.ViewModel(collection: mediaCollection, context: context)
+        let mediaCollectionVM = CollectionEditView.ViewModel(collection: mediaCollection, modelContext: context)
         let groupedSortedSources = mediaCollectionVM.topLevelRows
         var sortOrder = 0
         for row in groupedSortedSources {

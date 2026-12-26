@@ -15,7 +15,7 @@ extension CollectionEditView {
     @Observable
     final class ViewModel {
         let mediaCollection: MediaCollection
-        let context: ModelContext
+        let modelContext: ModelContext
         
         internal var storedSources: [Source]
         internal var storedNameString: String
@@ -25,9 +25,9 @@ extension CollectionEditView {
         
         internal var nameError: String?
         
-        init(collection: MediaCollection, context: ModelContext) {
+        init(collection: MediaCollection, modelContext: ModelContext) {
             self.mediaCollection = collection
-            self.context = context
+            self.modelContext = modelContext
             
             self.storedNameString = collection.primitiveName
             self.notes = collection.notes ?? ""
@@ -104,9 +104,10 @@ extension CollectionEditView {
                 return .failure("Name is required.")
             }
             
-            let repo = MediaCollectionRepository(context: context)
+            let fetchDescriptor = FetchDescriptor<MediaCollection>()
+
             do {
-                let existingCollections = try repo.fetchAll()
+                let existingCollections = try modelContext.fetch(fetchDescriptor)
                 return validateNameUniqueness(nameValue, collection: mediaCollection, existingCollections: existingCollections)
             } catch {
                 Log.persistence.error("MediaColledtionRepository.fetchAll \(error.localizedDescription)")
@@ -170,11 +171,11 @@ extension CollectionEditView {
             mediaCollection.notes = notes.isEmpty ? nil : notes
             
             if (mediaCollection.isNew) {
-                context.insert(mediaCollection)
+                modelContext.insert(mediaCollection)
             }
             
-            try context.save()
-            let resequencer = CollectionResequencingService(context: context)
+            try modelContext.save()
+            let resequencer = CollectionResequencingService(context: modelContext)
             try resequencer.resequenceSourcesAndSourceGroups(for: mediaCollection)
         }
         

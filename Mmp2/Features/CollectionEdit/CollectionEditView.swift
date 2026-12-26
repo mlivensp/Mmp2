@@ -9,7 +9,7 @@ import SwiftData
 import SwiftUI
 
 struct CollectionEditView: View {
-    @Environment(\.modelContext) private var context
+    @Environment(\.modelContext) private var modelContext
     
     @State var collection: MediaCollection
     var body: some View {
@@ -19,7 +19,7 @@ struct CollectionEditView: View {
                 .fontWeight(.semibold)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Divider()
-            CollectionEditForm(collection: collection, context: context)
+            CollectionEditForm(collection: collection, modelContext: modelContext)
         }
         .padding(formPadding)
     }
