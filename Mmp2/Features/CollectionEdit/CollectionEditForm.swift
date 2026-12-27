@@ -13,14 +13,18 @@ struct CollectionEditForm: View {
     @Environment(AppRootManager.self) private var appRootManager
     @Environment(\.dismiss) private var dismiss
     
+    let modelContext: ModelContext
+    
     @State private var vm: CollectionEditView.ViewModel
     @State private var navigationGuard = NavigationGuard()
     
     @State private var isEditingSourceGroup = false
-    @State private var selectedSourceGroupRow: CollectionRow?
+    @State private var isDeletingSourceGroup = false
+    @State private var selectedSourceGroup: SourceGroup?
     @State private var isPresentingNotes = false
     
     init(collection: MediaCollection, modelContext: ModelContext) {
+        self.modelContext = modelContext
         _vm = State(initialValue: CollectionEditView.ViewModel(collection: collection, modelContext: modelContext))
     }
     
@@ -72,9 +76,12 @@ struct CollectionEditForm: View {
                 requestNavigation {
                     appRootManager.play(source: source)
                 }
-            } onEditSourceGroup: { collectionRow in
-                selectedSourceGroupRow = collectionRow
+            } onEditSourceGroup: { sourceGroup in
+                selectedSourceGroup = sourceGroup
                 isEditingSourceGroup = true
+            } onDeleteSourceGroup: { sourceGroup in
+                selectedSourceGroup = sourceGroup
+                isDeletingSourceGroup = true
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.top, 8)
@@ -133,10 +140,30 @@ struct CollectionEditForm: View {
             NotesSheet($vm.notes)
         }
         .sheet(isPresented: $isEditingSourceGroup) {
-            if case .group(let sourceGroup) = selectedSourceGroupRow {
+            if let sourceGroup = selectedSourceGroup {
                 SourceGroupEditView(sourceGroup: sourceGroup, sourceGroups: vm.mediaCollection.sourceGroups)
             }
         }
+        .alert(
+            "Delete Group",
+            isPresented: $isDeletingSourceGroup) {
+                Button("Delete", role: .destructive) {
+                    if let sourceGroup = selectedSourceGroup {
+                        modelContext.delete(sourceGroup)
+                        selectedSourceGroup = nil
+                    }
+                }
+                
+                Button("Cancel", role: .cancel) {
+                    selectedSourceGroup = nil
+                }
+            } message: {
+                if let sourceGroup = selectedSourceGroup {
+                    Text(
+                        "Delete \(sourceGroup.primitiveName)? Items in the group will not be deleted. This cannot be undone."
+                    )
+                }
+            }
     }
     
     private func requestNavigation(

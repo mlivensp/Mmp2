@@ -20,7 +20,8 @@ struct CollectionEditSourceListView: View {
     let onAddSource: (Source) -> Void
     let onEditSource: (Source) -> Void
     let onPlaySource: (Source) -> Void
-    let onEditSourceGroup: (CollectionRow) -> Void
+    let onEditSourceGroup: (SourceGroup) -> Void
+    let onDeleteSourceGroup: (SourceGroup) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -167,8 +168,8 @@ private extension CollectionEditSourceListView {
             Button {
                 guard let selectedRow else { return }
                 switch selectedRow {
-                case .group(_):
-                    onEditSourceGroup(selectedRow)
+                case .group(let sourceGroup):
+                    onEditSourceGroup(sourceGroup)
                 case .groupedSource(let source):
                     onEditSource(source)
                 case .ungroupedSource(let source):
@@ -238,8 +239,11 @@ private extension CollectionEditSourceListView {
                     return
                 }
                 
-                self.selectedRow = vm.delete(row: row)
-                
+                if case .group(let sourceGroup) = row {
+                    onDeleteSourceGroup(sourceGroup)
+                } else {
+                    self.selectedRow = vm.delete(row: row)
+                }
             } label: {
                 Image(systemName: "trash")
             }

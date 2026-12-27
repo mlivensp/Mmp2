@@ -25,7 +25,7 @@ struct CollectionEditorSourceAdditionTests {
         context.insert(existing)
         try context.save()
 
-        let vm = CollectionEditView.ViewModel(collection: collection, context: context)
+        let vm = CollectionEditView.ViewModel(collection: collection, modelContext: context)
         _ = vm.delete(row: .ungroupedSource(existing))
         vm.nameString = "Edited collection"
         let source = Source.makeDraft(name: "New source", sortOrder: 2, mediaCollection: collection)
@@ -57,7 +57,7 @@ struct CollectionEditorSourceAdditionTests {
         let collection = MediaCollection(name: "Collection")
         context.insert(collection)
         try context.save()
-        let vm = CollectionEditView.ViewModel(collection: collection, context: context)
+        let vm = CollectionEditView.ViewModel(collection: collection, modelContext: context)
         let source = Source.makeDraft(name: "Cancelled", mediaCollection: collection)
         let revision = UUID()
         vm.beginAddingSource(source, revision: revision)
@@ -490,6 +490,6 @@ struct CollectionReorderingTests {
 
         return CollectionEditView.ViewModel(
             collection: collection,
-            context: context
+            modelContext: context
         )
     }}
