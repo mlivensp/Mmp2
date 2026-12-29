@@ -73,6 +73,21 @@ struct SourceEditForm: View {
                     }
                 }
                 
+                Text(vm.lastPlayedInfo)
+
+                ErrorFieldContainer(
+                    hasError: false,
+                    errorMessage: nil
+                ) {
+                    HStack {
+                        Text("Duration")
+                        TextField("", text: $vm.durationString)
+                            .disabled(true)
+                            .frame(width: timespanFieldWidth)
+                            .multilineTextAlignment(.trailing)
+                    }
+                }
+                
                 ErrorFieldContainer(
                     hasError: vm.bpmError != nil,
                     errorMessage: vm.bpmError
@@ -160,32 +175,18 @@ struct SourceEditForm: View {
                           allowedContentTypes: [.audio, .video, .movie]) { result in
                 switch result {
                 case .success(let url):
-                    // 1. Start accessing so we can create the bookmark
-                    guard url.startAccessingSecurityScopedResource() else {
-                        print("Failed to start accessing security-scoped resource")
-                        return
+                        Task {
+                            do {
+                                let duration = try await vm.selectSourceFile(url: url)
+                                vm.duration = duration
+                            } catch {
+                                print("Failed to select source: \(error.localizedDescription)")
+                            }
+                        }
+
+                    case .failure(let error):
+                        print("File selection failed: \(error.localizedDescription)")
                     }
-                    defer { url.stopAccessingSecurityScopedResource() }
-                    
-                    do {
-                        // 2. Create a security-scoped bookmark
-                        let bookmarkData = try url.bookmarkData(
-                            options: .withSecurityScope,
-                            includingResourceValuesForKeys: nil,
-                            relativeTo: nil
-                        )
-                        
-                        // 3. Save the bookmark data (example: UserDefaults)
-                        vm.bookmarkData = bookmarkData                        
-                        vm.path = url.path
-                        
-                    } catch {
-                        print("Failed to create bookmark: \(error.localizedDescription)")
-                    }
-                    
-                case .failure(let error):
-                    print(error.localizedDescription)
-                }
             }
         }
         .navigationBarBackButtonHidden(true)

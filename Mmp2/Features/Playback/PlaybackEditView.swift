@@ -26,7 +26,8 @@ struct PlaybackEditView: View {
             HStack {
                 Text("Times To Repeat")
                 TextField("", text: $vm.timesToPlayString, prompt: Text("∞"))
-                    .frame(maxWidth: 60)
+                    .frame(width: numericFieldWidth)
+                    .multilineTextAlignment(.trailing)
             }
         }
 

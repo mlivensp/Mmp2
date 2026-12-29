@@ -46,8 +46,21 @@ struct ClipEditForm: View {
                     }
                 }
                 
-                Text("Played \(vm.clip.numberTimesPlayed) times, last played \(String(describing: vm.clip.lastPlayed))")
+                Text(vm.lastPlayedInfo)
                 
+                ErrorFieldContainer(
+                    hasError: false,
+                    errorMessage: nil
+                ) {
+                    HStack {
+                        Text("Duration")
+                        TextField("", text: $vm.durationString)
+                            .disabled(true)
+                            .frame(width: timespanFieldWidth)
+                            .multilineTextAlignment(.trailing)
+                    }
+                }
+
                 ErrorFieldContainer(
                     hasError: vm.bpmError != nil,
                     errorMessage: vm.bpmError

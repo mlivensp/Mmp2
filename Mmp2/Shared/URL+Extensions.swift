@@ -86,6 +86,35 @@ extension URL {
 }
 
 extension URL {
+    func playableMediaDuration() async -> TimeInterval? {
+        let asset = AVURLAsset(url: self)
+
+        do {
+            guard try await asset.load(.isPlayable) else {
+                return nil
+            }
+
+            let duration = try await asset.load(.duration)
+
+            guard duration.isNumeric else {
+                return nil
+            }
+
+            let seconds = CMTimeGetSeconds(duration)
+
+            guard seconds.isFinite, seconds > 0 else {
+                return nil
+            }
+
+            return seconds
+
+        } catch {
+            return nil
+        }
+    }
+}
+
+extension URL {
     func getDuration() async throws -> TimeInterval {
         let asset = AVURLAsset(url: self)
         let duration = try await asset.load(.duration)

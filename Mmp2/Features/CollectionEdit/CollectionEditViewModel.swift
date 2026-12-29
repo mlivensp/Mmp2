@@ -238,19 +238,19 @@ extension CollectionEditView {
 
             return try urls.filter { fileURL in
                 let values = try fileURL.resourceValues(forKeys: [.isRegularFileKey])
-                return values.isRegularFile == true && isLikelyMediaFile(fileURL)
+                return values.isRegularFile == true // && isLikelyMediaFile(fileURL)
             }
         }
-        
-        func isLikelyMediaFile(_ url: URL) -> Bool {
-            guard let type = UTType(filenameExtension: url.pathExtension) else {
-                return false
-            }
-
-            return type.conforms(to: .audio) ||
-                   type.conforms(to: .movie) ||
-                   type.conforms(to: .video)
-        }
+//        
+//        func isLikelyMediaFile(_ url: URL) -> Bool {
+//            guard let type = UTType(filenameExtension: url.pathExtension) else {
+//                return false
+//            }
+//
+//            return type.conforms(to: .audio) ||
+//                   type.conforms(to: .movie) ||
+//                   type.conforms(to: .video)
+//        }
         
         private func addSource(from url: URL, sortOrder: Int) async throws {
             Log.persistence.notice("Adding source from folder: \(url.path)")
@@ -262,24 +262,20 @@ extension CollectionEditView {
                 }
             }
             
+            guard let duration = await url.playableMediaDuration() else { return }
+            
             let name = SourceNameBuilder.createSourceName(from: url.path)
-//            let bookmarkData: Data? = nil
             let bookmarkData = try url.bookmarkData(
                 options: .withSecurityScope,
                 includingResourceValuesForKeys: nil,
                 relativeTo: nil
             )
             
-            do {
-                let duration = try await url.getDuration()
-                let playback = Playback.makeDraft(timesToPlay: 1)
-                playback.playbackConstant = PlaybackConstant.makeDraft()
-                let source = Source.makeDraft(name: name, sortOrder: sortOrder, path: url.path, bookmark: bookmarkData, duration: duration, pathIsValid: true, mediaCollection: mediaCollection, playback: playback)
-                mediaCollection.sources.append(source)
-                storedSources.append(source)
-            } catch {
-                Log.persistence.error("Adding source from folder failed. url: \(url)")
-            }
+            let playback = Playback.makeDraft(timesToPlay: 1)
+            playback.playbackConstant = PlaybackConstant.makeDraft()
+            let source = Source.makeDraft(name: name, sortOrder: sortOrder, path: url.path, bookmark: bookmarkData, duration: duration, pathIsValid: true, mediaCollection: mediaCollection, playback: playback)
+            mediaCollection.sources.append(source)
+            storedSources.append(source)
         }
         
         // MARK: Source list ordering

@@ -18,14 +18,13 @@ extension SourceEditView {
         var playbackVM: PlaybackEditViewModel
 
         internal var bpm: Int?
-//        internal var sortOrder: Int
         internal var measure1Start: Double?
         internal var isFavorite: Bool
         internal var notes: String
+        internal var duration: TimeInterval
 
         internal var storedNameString: String
         private var storedBpmString: String
-//        private var storedSortOrderString: String
         private var storedMeasure1StartString: String
         private var storedSourceGroupString: String
         private var storedSourceGroup: SourceGroup?
@@ -35,7 +34,6 @@ extension SourceEditView {
 
         var nameError: String?
         var bpmError: String?
-//        var sortOrderError: String?
         var measure1StartError: String?
         var groupError: String?
         
@@ -55,9 +53,6 @@ extension SourceEditView {
                 self.storedBpmString = ""
             }
             
-//            self.sortOrder = source.sortOrder
-//            self.storedSortOrderString = String(source.sortOrder)
-            
             self.measure1Start = source.measure1Start
             
             if let measure1Start = source.measure1Start {
@@ -76,10 +71,50 @@ extension SourceEditView {
             }
             
             self.notes = source.notes ?? ""
+            self.duration = source.duration
             self.storedPathString = source.path ?? ""
             self.storedPathIsValid = source.pathIsValid
             self.storedBookmarkData = source.bookmark
             _ = validate()
+        }
+        
+        var lastPlayedInfo: String {
+            guard source.numberTimesPlayed > 0 else {
+                return "Never played"
+            }
+            
+            let timesText = source.numberTimesPlayed == 1 ? "time" : "times"
+            let lastPlayed = source.lastPlayed.map { "\($0.formatted(date: .abbreviated, time: .shortened))" } ?? "Unknown"
+            return "Played \(source.numberTimesPlayed) \(timesText). LastPlayed \(lastPlayed)"
+        }
+
+        @MainActor
+        func selectSourceFile(url: URL) async throws -> TimeInterval {
+            guard url.startAccessingSecurityScopedResource() else {
+                throw SourceFileSelectionError.accessDenied
+            }
+
+            defer {
+                url.stopAccessingSecurityScopedResource()
+            }
+
+            // Validate the media while security-scoped access is active.
+            guard let duration = await url.playableMediaDuration() else {
+                throw SourceFileSelectionError.notPlayable
+            }
+
+            // Create the bookmark only after validation succeeds.
+            let bookmarkData = try url.bookmarkData(
+                options: .withSecurityScope,
+                includingResourceValuesForKeys: nil,
+                relativeTo: nil
+            )
+
+            // Update the editable state only after everything succeeds.
+            self.bookmarkData = bookmarkData
+            self.path = url.path
+            self.storedPathIsValid = true
+            return duration
         }
         
         var path: String {
@@ -90,6 +125,11 @@ extension SourceEditView {
                 // TODO: we could ask the user if they want the name overwritten
                 name = SourceNameBuilder.createSourceName(from: newValue)
             }
+        }
+        
+        var durationString: String {
+            get { TimeFormatter.shared.string(from: duration) }
+            set { }
         }
         
         var bookmarkData: Data? {
@@ -281,8 +321,8 @@ extension SourceEditView {
             storedNameString != source.primitiveName
             || bpm != source.bpm
             || measure1Start != source.measure1Start
-            || storedSourceGroupString != (source.sourceGroup?.primitiveName)
-            || notes != source.notes
+            || (storedSourceGroupString.isEmpty ? nil : storedSourceGroupString) != (source.sourceGroup?.primitiveName)
+            || (notes.isEmpty ? nil : notes) != source.notes
             || storedPathString != source.path
             || playbackVM.isDirty
         }
@@ -303,6 +343,7 @@ extension SourceEditView {
             source.notes = notes.isEmpty ? nil : notes
             source.bpm = bpm
             source.path = storedPathString.isEmpty ? nil : storedPathString
+            source.duration = duration
             source.pathIsValid = storedPathIsValid
             source.bookmark = storedBookmarkData
 

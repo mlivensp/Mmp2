@@ -104,6 +104,21 @@ extension ClipEditView {
             
             return false
         }
+        
+        var durationString: String {
+            get { TimeFormatter.shared.string(from: clip.duration) }
+            set { }
+        }
+        
+        var lastPlayedInfo: String {
+            guard clip.numberTimesPlayed > 0 else {
+                return "Never played"
+            }
+            
+            let timesText = clip.numberTimesPlayed == 1 ? "time" : "times"
+            let lastPlayed = clip.lastPlayed.map { "\($0.formatted(date: .abbreviated, time: .shortened))" } ?? "Unknown"
+            return "Played \(clip.numberTimesPlayed) \(timesText). LastPlayed \(lastPlayed)"
+        }
 
         // MARK: Editable fields
         
