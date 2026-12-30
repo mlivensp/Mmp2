@@ -47,7 +47,9 @@ struct SourceEditViewModelTests {
             try context.save()
 
             func groupSources(_ group: SourceGroup, in items: [TopLevelSourceItem]) -> [Source] {
-                items.compactMap {
+                items
+                    .sorted { $0.sortOrder < $1.sortOrder}
+                    .compactMap {
                     if case .group(let wrapper) = $0, wrapper.sourceGroup == group {
                         return wrapper.sources.map(\.source)
                     }
@@ -56,7 +58,9 @@ struct SourceEditViewModelTests {
             }
 
             func ungroupedSources(in items: [TopLevelSourceItem]) -> [Source] {
-                items.compactMap {
+                items
+                    .sorted { $0.sortOrder < $1.sortOrder }
+                    .compactMap {
                     if case .source(let wrapper) = $0 { return wrapper.source }
                     return nil
                 }
@@ -71,7 +75,11 @@ struct SourceEditViewModelTests {
             try vm.save()
             let grouped = SourcesList.topLevelItems(for: collection)
             #expect(ungroupedSources(in: grouped).isEmpty)
-            #expect(groupSources(firstGroup, in: grouped) == [otherSource, source])
+            let sourceList = groupSources(firstGroup, in: grouped)
+            #expect(sourceList.count == 2)
+            #expect(sourceList.first?.primitiveName == "Other")
+            #expect(sourceList.last?.primitiveName == "Source")
+            #expect(sourceList == [otherSource, source])
 
             vm.sourceGroup = secondGroup
             try vm.save()

@@ -205,7 +205,7 @@ struct ImportService {
             notes: clipExchange.notes,
             source: source,
             playback: playback)
-        Log.import.notice("Clip \(clipExchange.name)")
+        Log.import.notice("Imported Clip \(clipExchange.name)")
         return clip
     }
     
@@ -290,6 +290,7 @@ struct ImportService {
             timesToPlay: playlistExchange.timesToPlay,
             notes: playlistExchange.notes)
         context.insert(playlist)
+        Log.import.notice("Imported Playlist \(playlistExchange.name)")
         return playlist
     }
     
@@ -299,6 +300,7 @@ struct ImportService {
             if let playlistGroup = playlistGroupMap[groupName] {
                 let playlistGroupMember = PlaylistGroupItem(playlistGroup: playlistGroup, playlist: playlist)
                 context.insert(playlistGroupMember)
+                Log.import.notice("Imported PlaylistGroupMember \(groupName):\(playlist.primitiveName)")
             } else {
                 Log.import.warning("PlaylistGroup '\(groupName)' not found.")
             }
@@ -340,6 +342,8 @@ struct ImportService {
             playback: playback)
         playlist.playlistItems.append(playlistItem)
         context.insert(playlistItem)
+        let itemName = source?.primitiveName ?? clip?.primitiveName ?? "-- Unknown Item --"
+        Log.import.notice("Imported PlaylistMember \(itemName)")
     }
     
     

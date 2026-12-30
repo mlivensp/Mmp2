@@ -104,6 +104,21 @@ extension ClipEditView {
             
             return false
         }
+        
+        var durationString: String {
+            get { TimeFormatter.shared.string(from: clip.duration) }
+            set { }
+        }
+        
+        var lastPlayedInfo: String {
+            guard clip.numberTimesPlayed > 0 else {
+                return "Never played"
+            }
+            
+            let timesText = clip.numberTimesPlayed == 1 ? "time" : "times"
+            let lastPlayed = clip.lastPlayed.map { "\($0.formatted(date: .abbreviated, time: .shortened))" } ?? "Unknown"
+            return "Played \(clip.numberTimesPlayed) \(timesText). LastPlayed \(lastPlayed)"
+        }
 
         // MARK: Editable fields
         
@@ -374,10 +389,11 @@ extension ClipEditView {
         var isDirty: Bool {
             storedNameString != clip.primitiveName
             || bpm != clip.bpm
-            || startSeconds.roundedTo2Places() != clip.startSeconds
-            || endSeconds.roundedTo2Places() != clip.endSeconds
+            || startSeconds.roundedTo2Places() != clip.startSeconds.roundedTo2Places()
+            || endSeconds.roundedTo2Places() != clip.endSeconds.roundedTo2Places()
             || firstMeasure != clip.firstMeasure
             || lastMeasure != clip.lastMeasure
+            || (notes.isEmpty ? nil : notes) != clip.notes
             || playbackVM.isDirty
         }
         

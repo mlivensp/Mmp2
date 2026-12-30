@@ -15,7 +15,7 @@ extension CollectionEditView {
     @Observable
     final class ViewModel {
         let mediaCollection: MediaCollection
-        let context: ModelContext
+        let modelContext: ModelContext
         
         internal var storedSources: [Source]
         internal var storedNameString: String
@@ -25,9 +25,9 @@ extension CollectionEditView {
         
         internal var nameError: String?
         
-        init(collection: MediaCollection, context: ModelContext) {
+        init(collection: MediaCollection, modelContext: ModelContext) {
             self.mediaCollection = collection
-            self.context = context
+            self.modelContext = modelContext
             
             self.storedNameString = collection.primitiveName
             self.notes = collection.notes ?? ""
@@ -107,9 +107,10 @@ extension CollectionEditView {
                 return .failure("Name is required.")
             }
             
-            let repo = MediaCollectionRepository(context: context)
+            let fetchDescriptor = FetchDescriptor<MediaCollection>()
+
             do {
-                let existingCollections = try repo.fetchAll()
+                let existingCollections = try modelContext.fetch(fetchDescriptor)
                 return validateNameUniqueness(nameValue, collection: mediaCollection, existingCollections: existingCollections)
             } catch {
                 Log.persistence.error("MediaColledtionRepository.fetchAll \(error.localizedDescription)")
@@ -177,7 +178,7 @@ extension CollectionEditView {
             mediaCollection.notes = notes.isEmpty ? nil : notes
             
             if (mediaCollection.isNew) {
-                context.insert(mediaCollection)
+                modelContext.insert(mediaCollection)
             }
 
             for source in mediaCollection.sources where
@@ -189,16 +190,16 @@ extension CollectionEditView {
                 mediaCollection.sources.append(source)
             }
             
-            try context.save()
-            let resequencer = CollectionResequencingService(context: context)
+            try modelContext.save()
+            let resequencer = CollectionResequencingService(context: modelContext)
             try resequencer.resequenceSourcesAndSourceGroups(for: mediaCollection)
         }
         
         func delete(row: CollectionRow) -> CollectionRow? {
             guard let index = topLevelRows.firstIndex(of: row) else { return nil }
             switch row {
-            case .group(_):
-                return row
+            case .group(let sourceGroup):
+                removeSourceGroup(sourceGroup)
             case .groupedSource(let source):
                 removeSource(source)
             case .ungroupedSource(let source):
@@ -211,6 +212,10 @@ extension CollectionEditView {
             
             let newIndex = min(index, topLevelRows.count - 1)
             return topLevelRows[newIndex]
+        }
+        
+        private func removeSourceGroup(_ sourceGroup: SourceGroup) {
+            return // this is a NOP for now
         }
         
         private func removeSource(_ source: Source) {
@@ -249,19 +254,19 @@ extension CollectionEditView {
 
             return try urls.filter { fileURL in
                 let values = try fileURL.resourceValues(forKeys: [.isRegularFileKey])
-                return values.isRegularFile == true && isLikelyMediaFile(fileURL)
+                return values.isRegularFile == true // && isLikelyMediaFile(fileURL)
             }
         }
-        
-        func isLikelyMediaFile(_ url: URL) -> Bool {
-            guard let type = UTType(filenameExtension: url.pathExtension) else {
-                return false
-            }
-
-            return type.conforms(to: .audio) ||
-                   type.conforms(to: .movie) ||
-                   type.conforms(to: .video)
-        }
+//        
+//        func isLikelyMediaFile(_ url: URL) -> Bool {
+//            guard let type = UTType(filenameExtension: url.pathExtension) else {
+//                return false
+//            }
+//
+//            return type.conforms(to: .audio) ||
+//                   type.conforms(to: .movie) ||
+//                   type.conforms(to: .video)
+//        }
         
         private func addSource(from url: URL, sortOrder: Int) async throws {
             Log.persistence.notice("Adding source from folder: \(url.path)")
@@ -273,24 +278,20 @@ extension CollectionEditView {
                 }
             }
             
+            guard let duration = await url.playableMediaDuration() else { return }
+            
             let name = SourceNameBuilder.createSourceName(from: url.path)
-//            let bookmarkData: Data? = nil
             let bookmarkData = try url.bookmarkData(
                 options: .withSecurityScope,
                 includingResourceValuesForKeys: nil,
                 relativeTo: nil
             )
             
-            do {
-                let duration = try await url.getDuration()
-                let playback = Playback.makeDraft(timesToPlay: 1)
-                playback.playbackConstant = PlaybackConstant.makeDraft()
-                let source = Source.makeDraft(name: name, sortOrder: sortOrder, path: url.path, bookmark: bookmarkData, duration: duration, pathIsValid: true, mediaCollection: mediaCollection, playback: playback)
-                mediaCollection.sources.append(source)
-                storedSources.append(source)
-            } catch {
-                Log.persistence.error("Adding source from folder failed. url: \(url)")
-            }
+            let playback = Playback.makeDraft(timesToPlay: 1)
+            playback.playbackConstant = PlaybackConstant.makeDraft()
+            let source = Source.makeDraft(name: name, sortOrder: sortOrder, path: url.path, bookmark: bookmarkData, duration: duration, pathIsValid: true, mediaCollection: mediaCollection, playback: playback)
+            mediaCollection.sources.append(source)
+            storedSources.append(source)
         }
         
         // MARK: Source list ordering

@@ -18,8 +18,11 @@ struct PlaylistsList: View {
     
     let onPlaylistTapped: (Playlist) -> Void
     
-    @State var playlistToDelete: Playlist?
-    @State var isDeletingPlaylist = false
+    @State private var selectedPlaylistGroup: PlaylistGroup?
+    @State private var isEditingPlaylistGroup = false
+    @State private var isDeletingPlaylistGroup = false
+    @State private var playlistToDelete: Playlist?
+    @State private var isDeletingPlaylist = false
 
     private var topLevelItems: [TopLevelPlaylistItem] {
         var items: [TopLevelPlaylistItem] = []
@@ -80,7 +83,9 @@ struct PlaylistsList: View {
                         PlaylistGroupSection(
                             wrapper: wrapper,
                             onPlaylistTapped: onPlaylistTapped,
-                            onDelete: onPlaylistDelete,
+                            onEditPlaylistGroup: onPlaylistGroupEdit,
+                            onDeletePlaylistGroup: onPlaylistGroupDelete,
+                            onDeletePlaylist: onPlaylistDelete,
                             appRootManager: appRootManager)
                         .id("\(wrapper.id)-\(wrapper.playlists.count)")
                     case .playlist(let wrapper):
@@ -94,6 +99,26 @@ struct PlaylistsList: View {
                 }
             }
             .listStyle(.sidebar)
+            .alert(
+                "Delete Playlist Group",
+                isPresented: $isDeletingPlaylistGroup) {
+                    Button("Delete", role: .destructive) {
+                        if let playlistGroup = selectedPlaylistGroup {
+                            modelContext.delete(playlistGroup)
+                            selectedPlaylistGroup = nil
+                        }
+                    }
+                    
+                    Button("Cancel", role: .cancel) {
+                        playlistToDelete = nil
+                    }
+                } message: {
+                    if let playlistGroup = selectedPlaylistGroup {
+                        Text(
+                            "Delete \(playlistGroup.primitiveName)? Playlists in the group will not be deleted. This cannot be undone."
+                        )
+                    }
+                }
             .alert(
                 "Delete Playlist",
                 isPresented: $isDeletingPlaylist) {
@@ -114,7 +139,22 @@ struct PlaylistsList: View {
                         )
                     }
                 }
+                .sheet(isPresented: $isEditingPlaylistGroup) {
+                    if let selectedPlaylistGroup {
+                        PlaylistGroupEditView(playlistGroup: selectedPlaylistGroup, modelContext: modelContext)
+                    }
+                }
         }
+    }
+    
+    private func onPlaylistGroupEdit(_ playlistGroup: PlaylistGroup) {
+        selectedPlaylistGroup = playlistGroup
+        isEditingPlaylistGroup = true
+    }
+    
+    private func onPlaylistGroupDelete(_ playlistGroup: PlaylistGroup) {
+        selectedPlaylistGroup = playlistGroup
+        isDeletingPlaylistGroup = true
     }
     
     private func onPlaylistDelete(_ playlist: Playlist) {

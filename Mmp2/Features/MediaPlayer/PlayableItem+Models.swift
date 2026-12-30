@@ -61,7 +61,7 @@ extension PlayableItem {
         return try PlayableItem.convertMeasuresToTimes(startMeasure: startMeasure, endMeasure: endMeasure, bpm: bpm, measure1Start: measure1Start)
     }
     
-    static func convertMeasuresToTimes(startMeasure: Int, endMeasure: Int, bpm: Int, measure1Start: Double) throws -> (start: Double, end: Double) {
+    nonisolated static func convertMeasuresToTimes(startMeasure: Int, endMeasure: Int, bpm: Int, measure1Start: Double) throws -> (start: Double, end: Double) {
         guard bpm > 0 else {
             throw AppError.invalidBPM
         }

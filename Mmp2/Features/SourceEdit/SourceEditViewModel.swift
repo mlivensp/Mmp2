@@ -7,6 +7,7 @@
 
 import Foundation
 import SwiftData
+import os
 
 extension SourceEditView {
     @Observable
@@ -18,14 +19,13 @@ extension SourceEditView {
         var playbackVM: PlaybackEditViewModel
 
         internal var bpm: Int?
-//        internal var sortOrder: Int
         internal var measure1Start: Double?
         internal var isFavorite: Bool
         internal var notes: String
+        internal var duration: TimeInterval
 
         internal var storedNameString: String
         private var storedBpmString: String
-//        private var storedSortOrderString: String
         private var storedMeasure1StartString: String
         private var storedSourceGroupString: String
         private var storedSourceGroup: SourceGroup?
@@ -35,7 +35,6 @@ extension SourceEditView {
 
         var nameError: String?
         var bpmError: String?
-//        var sortOrderError: String?
         var measure1StartError: String?
         var groupError: String?
         
@@ -55,9 +54,6 @@ extension SourceEditView {
                 self.storedBpmString = ""
             }
             
-//            self.sortOrder = source.sortOrder
-//            self.storedSortOrderString = String(source.sortOrder)
-            
             self.measure1Start = source.measure1Start
             
             if let measure1Start = source.measure1Start {
@@ -76,10 +72,50 @@ extension SourceEditView {
             }
             
             self.notes = source.notes ?? ""
+            self.duration = source.duration
             self.storedPathString = source.path ?? ""
             self.storedPathIsValid = source.pathIsValid
             self.storedBookmarkData = source.bookmark
             _ = validate()
+        }
+        
+        var lastPlayedInfo: String {
+            guard source.numberTimesPlayed > 0 else {
+                return "Never played"
+            }
+            
+            let timesText = source.numberTimesPlayed == 1 ? "time" : "times"
+            let lastPlayed = source.lastPlayed.map { "\($0.formatted(date: .abbreviated, time: .shortened))" } ?? "Unknown"
+            return "Played \(source.numberTimesPlayed) \(timesText). LastPlayed \(lastPlayed)"
+        }
+
+        @MainActor
+        func selectSourceFile(url: URL) async throws -> TimeInterval {
+            guard url.startAccessingSecurityScopedResource() else {
+                throw SourceFileSelectionError.accessDenied
+            }
+
+            defer {
+                url.stopAccessingSecurityScopedResource()
+            }
+
+            // Validate the media while security-scoped access is active.
+            guard let duration = await url.playableMediaDuration() else {
+                throw SourceFileSelectionError.notPlayable
+            }
+
+            // Create the bookmark only after validation succeeds.
+            let bookmarkData = try url.bookmarkData(
+                options: .withSecurityScope,
+                includingResourceValuesForKeys: nil,
+                relativeTo: nil
+            )
+
+            // Update the editable state only after everything succeeds.
+            self.bookmarkData = bookmarkData
+            self.path = url.path
+            self.storedPathIsValid = true
+            return duration
         }
         
         var path: String {
@@ -90,6 +126,11 @@ extension SourceEditView {
                 // TODO: we could ask the user if they want the name overwritten
                 name = SourceNameBuilder.createSourceName(from: newValue)
             }
+        }
+        
+        var durationString: String {
+            get { TimeFormatter.shared.string(from: duration) }
+            set { }
         }
         
         var bookmarkData: Data? {
@@ -110,7 +151,7 @@ extension SourceEditView {
         var name: String {
             get { return storedNameString }
             set {
-                storedNameString = newValue                
+                storedNameString = newValue
                 let result = validateName(storedNameString)
                 applyNameValidationResult(result)
             }
@@ -281,8 +322,8 @@ extension SourceEditView {
             storedNameString != source.primitiveName
             || bpm != source.bpm
             || measure1Start != source.measure1Start
-            || storedSourceGroupString != (source.sourceGroup?.primitiveName)
-            || notes != source.notes
+            || (storedSourceGroupString.isEmpty ? nil : storedSourceGroupString) != (source.sourceGroup?.primitiveName)
+            || (notes.isEmpty ? nil : notes) != source.notes
             || storedPathString != source.path
             || playbackVM.isDirty
         }
@@ -296,6 +337,9 @@ extension SourceEditView {
                 throw AppError.attemptToSaveInvalidState("SourceEditViewModel")
             }
             
+            let updateClipStartEndTimes =
+                (bpm != source.bpm)
+                || (measure1Start != source.measure1Start)
             source.primitiveName = storedNameString
             source.name_normalized = storedNameString.normalizedForSearch
             source.measure1Start = measure1Start
@@ -303,17 +347,18 @@ extension SourceEditView {
             source.notes = notes.isEmpty ? nil : notes
             source.bpm = bpm
             source.path = storedPathString.isEmpty ? nil : storedPathString
+            source.duration = duration
             source.pathIsValid = storedPathIsValid
             source.bookmark = storedBookmarkData
 
-            let sourceGroup = source.sourceGroup
+            let originalSourceGroup = source.sourceGroup
             
             // Resolve the group once.
             source.sourceGroup = storedSourceGroupString.isEmpty
                 ? nil
-            : (sourceGroup ?? findOrCreateSourceGroup(name: storedSourceGroupString))
+            : (storedSourceGroup ?? findOrCreateSourceGroup(name: storedSourceGroupString))
 
-            let reSequence = (sourceGroup != source.sourceGroup)
+            let reSequence = (originalSourceGroup != source.sourceGroup)
             
             do {
                 if source.isNew {
@@ -324,6 +369,36 @@ extension SourceEditView {
                 // Playback is now in the context, so submodels attach to a real parent.
                 try playbackVM.apply(to: source.playback, context: context)
                 try context.save()
+                
+                if updateClipStartEndTimes {
+                    let container = context.container
+                    let sourceID = source.id
+                    Task.detached(priority: .background) {
+                        do {
+                            let persistence = BackgroundPersistence(modelContainer: container)
+                            let updates = try await persistence.updateClipStartEndTimes(forSourceID: sourceID)
+                            await MainActor.run {
+                                let mainContext = container.mainContext
+                                do {
+                                    for update in updates {
+                                        if let clip = mainContext.model(for: update.clipID) as? Clip {
+                                            clip.startSeconds = update.startSeconds
+                                            clip.endSeconds = update.endSeconds
+                                        }
+                                    }
+                                    if !updates.isEmpty {
+                                        try mainContext.save()
+                                    }
+                                } catch {
+                                    Log.persistence.error("main-context clip timing sync error: \(error.localizedDescription)")
+                                }
+                            }
+                        } catch {
+                            await Log.persistence.error("updateClipStartEndTimes error: \(error.localizedDescription)")
+                        }
+                    }
+                }
+                
                 if reSequence {
                     let resequencer = CollectionResequencingService(context: context)
                     try resequencer.resequenceSourcesAndSourceGroups(for: source.mediaCollection)

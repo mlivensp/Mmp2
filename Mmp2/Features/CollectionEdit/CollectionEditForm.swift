@@ -12,16 +12,22 @@ import os
 struct CollectionEditForm: View {
     @Environment(AppRootManager.self) private var appRootManager
     @Environment(\.dismiss) private var dismiss
-
+    
+    let modelContext: ModelContext
+    
     @State private var vm: CollectionEditView.ViewModel
     @State private var navigationGuard = NavigationGuard()
     
+    @State private var isEditingSourceGroup = false
+    @State private var isDeletingSourceGroup = false
+    @State private var selectedSourceGroup: SourceGroup?
     @State private var isPresentingNotes = false
-
-    init(collection: MediaCollection, context: ModelContext) {
-        _vm = State(initialValue: CollectionEditView.ViewModel(collection: collection, context: context))
+    
+    init(collection: MediaCollection, modelContext: ModelContext) {
+        self.modelContext = modelContext
+        _vm = State(initialValue: CollectionEditView.ViewModel(collection: collection, modelContext: modelContext))
     }
-
+    
     var body: some View {
         VStack(spacing: 0) {
             Form {
@@ -45,10 +51,6 @@ struct CollectionEditForm: View {
                         .buttonStyle(.plain)
                     }
                 }
-                
-//                Section("Notes") {
-//                    TextField("", text: $vm.notes)
-//                }
             }
             .padding(.bottom, 8)
             
@@ -60,7 +62,7 @@ struct CollectionEditForm: View {
                         source,
                         revision: appRootManager.sourcesListRevision
                     )
-
+                    
                     appRootManager.editSource(
                         source,
                         in: vm.mediaCollection
@@ -74,15 +76,21 @@ struct CollectionEditForm: View {
                 requestNavigation {
                     appRootManager.play(source: source)
                 }
+            } onEditSourceGroup: { sourceGroup in
+                selectedSourceGroup = sourceGroup
+                isEditingSourceGroup = true
+            } onDeleteSourceGroup: { sourceGroup in
+                selectedSourceGroup = sourceGroup
+                isDeletingSourceGroup = true
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.top, 8)
-
+            
             Divider()
-
+            
             HStack {
                 Spacer()
-
+                
                 Button("Cancel", role: .cancel) {
                     navigationGuard.requestCancel(
                         isDirty: vm.isDirty || vm.mediaCollection.isNew,
@@ -131,6 +139,31 @@ struct CollectionEditForm: View {
         .sheet(isPresented: $isPresentingNotes) {
             NotesSheet($vm.notes)
         }
+        .sheet(isPresented: $isEditingSourceGroup) {
+            if let sourceGroup = selectedSourceGroup {
+                SourceGroupEditView(sourceGroup: sourceGroup, sourceGroups: vm.mediaCollection.sourceGroups)
+            }
+        }
+        .alert(
+            "Delete Group",
+            isPresented: $isDeletingSourceGroup) {
+                Button("Delete", role: .destructive) {
+                    if let sourceGroup = selectedSourceGroup {
+                        modelContext.delete(sourceGroup)
+                        selectedSourceGroup = nil
+                    }
+                }
+                
+                Button("Cancel", role: .cancel) {
+                    selectedSourceGroup = nil
+                }
+            } message: {
+                if let sourceGroup = selectedSourceGroup {
+                    Text(
+                        "Delete \(sourceGroup.primitiveName)? Items in the group will not be deleted. This cannot be undone."
+                    )
+                }
+            }
     }
     
     private func requestNavigation(

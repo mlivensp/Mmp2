@@ -25,7 +25,7 @@ struct CollectionEditorSourceAdditionTests {
         context.insert(existing)
         try context.save()
 
-        let vm = CollectionEditView.ViewModel(collection: collection, context: context)
+        let vm = CollectionEditView.ViewModel(collection: collection, modelContext: context)
         _ = vm.delete(row: .ungroupedSource(existing))
         vm.nameString = "Edited collection"
         let source = Source.makeDraft(name: "New source", sortOrder: 2, mediaCollection: collection)
@@ -57,7 +57,7 @@ struct CollectionEditorSourceAdditionTests {
         let collection = MediaCollection(name: "Collection")
         context.insert(collection)
         try context.save()
-        let vm = CollectionEditView.ViewModel(collection: collection, context: context)
+        let vm = CollectionEditView.ViewModel(collection: collection, modelContext: context)
         let source = Source.makeDraft(name: "Cancelled", mediaCollection: collection)
         let revision = UUID()
         vm.beginAddingSource(source, revision: revision)
@@ -398,6 +398,34 @@ struct CollectionReorderingTests {
 
         #expect(group3.sortOrder == 1)
     }
+
+    @Test
+    func resequencingGroupedSourcesIsDeterministic() throws {
+        let context = try TestModelContext().context
+        let collection = MediaCollection(name: "Collection")
+        let group = SourceGroup(name: "Group", sortOrder: 1)
+        collection.sourceGroups.append(group)
+
+        let source = Source.makeDraft(name: "Source", sortOrder: 1, mediaCollection: collection, sourceGroup: group)
+        let otherSource = Source.makeDraft(name: "Other", sortOrder: 2, mediaCollection: collection, sourceGroup: group)
+        collection.sources.append(contentsOf: [source, otherSource])
+
+        context.insert(collection)
+        context.insert(source)
+        context.insert(otherSource)
+        try context.save()
+
+        // Force a relationship order that disagrees with source sortOrder.
+        group.sources = [otherSource, source]
+        try context.save()
+
+        let resequencer = CollectionResequencingService(context: context)
+        try resequencer.resequenceSourcesAndSourceGroups(for: collection)
+
+        #expect(group.sortOrder == 1)
+        #expect(source.sortOrder == 2)
+        #expect(otherSource.sortOrder == 3)
+    }
     
     // MARK: Helpers
     
@@ -462,6 +490,6 @@ struct CollectionReorderingTests {
 
         return CollectionEditView.ViewModel(
             collection: collection,
-            context: context
+            modelContext: context
         )
     }}

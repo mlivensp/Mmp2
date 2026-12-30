@@ -16,9 +16,13 @@ struct ProgressionSequenceGenerator: SequenceGenerator {
         let max = progression.max
         let step = progression.increment
         let timesToPlayEach = progression.timesToPlayEach
-        var done = false
-        
-        repeat {
+
+        guard timesToPlayEach > 0 else {
+            return sequence
+        }
+
+        // Avoid an infinite loop when increment is not positive.
+        guard step > 0 else {
             for i in 0..<timesToPlayEach {
                 sequence.append(
                     TempoStep(
@@ -28,32 +32,28 @@ struct ProgressionSequenceGenerator: SequenceGenerator {
                         sequenceIndex: 0,
                         sequenceOccurrence: 0,
                         repeatAsConstant: false))
-                repeat {
-                    for i in 0..<timesToPlayEach {
-                        sequence.append(
-                            TempoStep(
-                                tempo: Float(tempo),
-                                tempoIndex: i + 1,
-                                tempoCount: timesToPlayEach,
-                                sequenceIndex: 0,
-                                sequenceOccurrence: 0,
-                                repeatAsConstant: false))
-                    }
-                    
-                    if tempo < max {
-                        tempo = min(tempo + step, max)
-                    } else {
-                        done = true
-                    }
-                } while !done
             }
-            
-            if tempo < max {
-                tempo = min(tempo + step, max)
-            } else {
-                done = true
+            return sequence
+        }
+
+        while true {
+            for i in 0..<timesToPlayEach {
+                sequence.append(
+                    TempoStep(
+                        tempo: Float(tempo),
+                        tempoIndex: i + 1,
+                        tempoCount: timesToPlayEach,
+                        sequenceIndex: 0,
+                        sequenceOccurrence: 0,
+                        repeatAsConstant: false))
             }
-        } while !done
+
+            if tempo >= max {
+                break
+            }
+
+            tempo = min(tempo + step, max)
+        }
         
         return sequence
     }
