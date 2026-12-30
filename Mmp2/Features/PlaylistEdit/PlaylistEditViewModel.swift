@@ -127,11 +127,11 @@ extension PlaylistEditView {
         }
         
         private func validateDefaultDelay(_ defaultDelayValue: String) -> ValidationResult<Int> {
-            if let defaultDelay = Int(defaultDelayValue) {
-                return .success(defaultDelay)
-            } else {
+            guard let defaultDelay = Int(defaultDelayValue),
+                  defaultDelay >= 0 else {
                 return .failure("The value must be a number 0 or greater.")
             }
+            return .success(defaultDelay)
         }
         
         private func validateTimesToRepeat(_ timesToRepeatValue: String) -> ValidationResult<Int?> {
@@ -139,11 +139,11 @@ extension PlaylistEditView {
                 return .success(nil)
             }
             
-            if let timesToRepeat = Int(timesToRepeatValue) {
-                return .success(timesToRepeat)
-            } else {
+            guard let timesToRepeat = Int(timesToRepeatValue),
+                  timesToRepeat > 0 else {
                 return .failure("The value must be empty or a number greater than 0.")
             }
+            return .success(timesToRepeat)
         }
         
         var isValid: Bool {
@@ -171,6 +171,9 @@ extension PlaylistEditView {
             
             let defaultDelayResult = validateDefaultDelay(storedDefaultDelayString)
             applyDefaultDelayValidationResult(defaultDelayResult)
+
+            let timesToRepeatResult = validateTimesToRepeat(storedTimesToRepeatString)
+            applyTimesToRepeatValidationResult(timesToRepeatResult)
             
             return isValid
         }
@@ -244,7 +247,9 @@ extension PlaylistEditView {
         }
         
         func save() throws {
-            guard validate() else { return }
+            guard validate() else {
+                throw AppError.attemptToSaveInvalidState("PlaylistEditViewModel")
+            }
             
             playlist.primitiveName = name
             playlist.name_normalized = name.normalizedForSearch

@@ -40,41 +40,17 @@ struct ImportService {
             versionInfo = ExchangeFileHeader(version: VersionInfo(major: 1, minor: 0))
         }
         
-        do {
-            let exchangeFile: ExchangeFile
-            switch versionInfo.version.major {
-            case 1:
-                let exchangeFileV1 = try decoder.decode(ExchangeFileV1.self, from: data)
-                exchangeFile = ExchangeFile(os: exchangeFileV1.os, version: exchangeFileV1.version, settings: exchangeFileV1.settings, mediaCollections: exchangeFileV1.mediaCollections, playlistGroups: exchangeFileV1.playlistGroups, playlists: exchangeFileV1.playlists)
-            default:
-                throw AppError.unknownImportVersion("\(versionInfo.version.major).\(versionInfo.version.minor)")
-            }
-            
-            try importData(exchangeFile)
-            
-            try context.save()
-        } catch let DecodingError.dataCorrupted(context) {
-            Log.import.error("Data corrupted")
-            Log.import.error("Path: \(context.codingPath)")
-            Log.import.error("Description: \(context.debugDescription)")
+        let exchangeFile: ExchangeFile
+        switch versionInfo.version.major {
+        case 1:
+            let exchangeFileV1 = try decoder.decode(ExchangeFileV1.self, from: data)
+            exchangeFile = ExchangeFile(os: exchangeFileV1.os, version: exchangeFileV1.version, settings: exchangeFileV1.settings, mediaCollections: exchangeFileV1.mediaCollections, playlistGroups: exchangeFileV1.playlistGroups, playlists: exchangeFileV1.playlists)
+        default:
+            throw AppError.unknownImportVersion("\(versionInfo.version.major).\(versionInfo.version.minor)")
         }
-        catch let DecodingError.keyNotFound(key, context) {
-            Log.import.error("Key not found: \(key.stringValue)")
-            Log.import.error("Path: \(context.codingPath)")
-            Log.import.error("Description: \(context.debugDescription)")
-        }
-        catch let DecodingError.typeMismatch(type, context) {
-            Log.import.error("Type mismatch: \(type)")
-            Log.import.error("Path: \(context.codingPath)")
-            Log.import.error("Description: \(context.debugDescription)")
-        }
-        catch let DecodingError.valueNotFound(type, context) {
-            Log.import.error("Value not found: \(type)")
-            Log.import.error("Path: \(context.codingPath)")
-            Log.import.error("Description: \(context.debugDescription)")
-        } catch {
-            Log.import.error("\(error.localizedDescription)")
-        }
+
+        try importData(exchangeFile)
+        try context.save()
     }
     
     // MARK: Settings

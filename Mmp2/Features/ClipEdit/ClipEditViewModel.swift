@@ -385,7 +385,9 @@ extension ClipEditView {
         }
         
         func save() throws {
-            guard validate() else { return }
+            guard validate() else {
+                throw AppError.attemptToSaveInvalidState("ClipEditViewModel")
+            }
 
             clip.primitiveName = name
             clip.name_normalized = name.normalizedForSearch

@@ -87,6 +87,9 @@ extension CollectionEditView {
         }
         
         func discardChanges() {
+            storedNameString = mediaCollection.primitiveName
+            notes = mediaCollection.notes ?? ""
+            storedSources = mediaCollection.sources
         }
         
         var nameString: String {
@@ -151,6 +154,10 @@ extension CollectionEditView {
         var isDirty: Bool {
             let isDirty = storedNameString != mediaCollection.primitiveName
             || (notes.isEmpty ? mediaCollection.notes != nil : notes != mediaCollection.notes)
+            || storedSources.count != mediaCollection.sources.count
+            || storedSources.contains { source in
+                !mediaCollection.sources.contains(where: { $0.persistentModelID == source.persistentModelID })
+            }
             Log.ui.notice("collectionEditViewModel.isDirty = \(isDirty)")
             return isDirty
         }
@@ -171,6 +178,15 @@ extension CollectionEditView {
             
             if (mediaCollection.isNew) {
                 context.insert(mediaCollection)
+            }
+
+            for source in mediaCollection.sources where
+                !storedSources.contains(where: { $0.persistentModelID == source.persistentModelID }) {
+                context.delete(source)
+            }
+            for source in storedSources where
+                !mediaCollection.sources.contains(where: { $0.persistentModelID == source.persistentModelID }) {
+                mediaCollection.sources.append(source)
             }
             
             try context.save()

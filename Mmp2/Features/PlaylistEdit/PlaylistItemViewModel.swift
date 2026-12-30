@@ -104,7 +104,8 @@ final class PlaylistItemViewModel: Identifiable {
         if secondsToDelayValue.isEmpty {
             return .success(nil)
         } else {
-            if let defaultDelay = Int(secondsToDelayValue) {
+            if let defaultDelay = Int(secondsToDelayValue),
+               defaultDelay >= 0 {
                 return .success(defaultDelay)
             } else {
                 return .failure("The value must be a number 0 or greater.")

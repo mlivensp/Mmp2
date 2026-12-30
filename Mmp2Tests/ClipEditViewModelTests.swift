@@ -272,12 +272,14 @@ struct ClipEditViewModelTests {
 
     // MARK: - save()
 
-    @Test("save returns false and leaves the clip unchanged when invalid")
+    @Test("save throws and leaves the clip unchanged when invalid")
     func saveInvalid() throws {
         let f = try Fixture(name: "Original")
         f.vm.name = ""
 
-        try f.vm.save()
+        #expect(throws: AppError.attemptToSaveInvalidState("ClipEditViewModel")) {
+            try f.vm.save()
+        }
 
         #expect(f.clip.primitiveName == "Original")
     }
