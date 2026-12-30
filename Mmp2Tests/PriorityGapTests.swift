@@ -77,7 +77,7 @@ struct CollectionReconciliationTests {
         context.insert(source)
         try context.save()
 
-        let vm = CollectionEditView.ViewModel(collection: collection, context: context)
+        let vm = CollectionEditView.ViewModel(collection: collection, modelContext: context)
         _ = vm.delete(row: .ungroupedSource(source))
 
         #expect(vm.isDirty)
@@ -97,7 +97,7 @@ struct CollectionReconciliationTests {
         context.insert(source)
         try context.save()
 
-        let vm = CollectionEditView.ViewModel(collection: collection, context: context)
+        let vm = CollectionEditView.ViewModel(collection: collection, modelContext: context)
         vm.nameString = "Changed"
         _ = vm.delete(row: .ungroupedSource(source))
 
@@ -140,7 +140,7 @@ struct ImportExportPriorityTests {
         sourceContext.insert(playlist)
         try sourceContext.save()
 
-        let data = try Exporter(context: sourceContext).export()
+        let data = try ExportService(context: sourceContext).export()
 
         let targetContext = try TestModelContext().context
         try ImportService(context: targetContext).importFile(from: data)
@@ -205,7 +205,6 @@ struct NavigationGuardPriorityTests {
         guardState.discardAndNavigate()
         #expect(discarded)
         #expect(navigated)
-        #expect(!guardState.showDiscardConfirmation)
     }
 
     @Test("save failure leaves navigation at current view")

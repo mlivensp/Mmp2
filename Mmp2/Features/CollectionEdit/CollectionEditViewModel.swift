@@ -183,7 +183,7 @@ extension CollectionEditView {
 
             for source in mediaCollection.sources where
                 !storedSources.contains(where: { $0.persistentModelID == source.persistentModelID }) {
-                context.delete(source)
+                modelContext.delete(source)
             }
             for source in storedSources where
                 !mediaCollection.sources.contains(where: { $0.persistentModelID == source.persistentModelID }) {
