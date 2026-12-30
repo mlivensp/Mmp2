@@ -389,10 +389,11 @@ extension ClipEditView {
         var isDirty: Bool {
             storedNameString != clip.primitiveName
             || bpm != clip.bpm
-            || startSeconds.roundedTo2Places() != clip.startSeconds
-            || endSeconds.roundedTo2Places() != clip.endSeconds
+            || startSeconds.roundedTo2Places() != clip.startSeconds.roundedTo2Places()
+            || endSeconds.roundedTo2Places() != clip.endSeconds.roundedTo2Places()
             || firstMeasure != clip.firstMeasure
             || lastMeasure != clip.lastMeasure
+            || (notes.isEmpty ? nil : notes) != clip.notes
             || playbackVM.isDirty
         }
         

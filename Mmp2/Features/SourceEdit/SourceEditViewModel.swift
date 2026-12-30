@@ -7,6 +7,7 @@
 
 import Foundation
 import SwiftData
+import os
 
 extension SourceEditView {
     @Observable
@@ -336,6 +337,9 @@ extension SourceEditView {
                 throw AppError.attemptToSaveInvalidState("SourceEditViewModel")
             }
             
+            let updateClipStartEndTimes =
+                (bpm != source.bpm)
+                || (measure1Start != source.measure1Start)
             source.primitiveName = storedNameString
             source.name_normalized = storedNameString.normalizedForSearch
             source.measure1Start = measure1Start
@@ -365,6 +369,36 @@ extension SourceEditView {
                 // Playback is now in the context, so submodels attach to a real parent.
                 try playbackVM.apply(to: source.playback, context: context)
                 try context.save()
+                
+                if updateClipStartEndTimes {
+                    let container = context.container
+                    let sourceID = source.id
+                    Task.detached(priority: .background) {
+                        do {
+                            let persistence = BackgroundPersistence(modelContainer: container)
+                            let updates = try await persistence.updateClipStartEndTimes(forSourceID: sourceID)
+                            await MainActor.run {
+                                let mainContext = container.mainContext
+                                do {
+                                    for update in updates {
+                                        if let clip = mainContext.model(for: update.clipID) as? Clip {
+                                            clip.startSeconds = update.startSeconds
+                                            clip.endSeconds = update.endSeconds
+                                        }
+                                    }
+                                    if !updates.isEmpty {
+                                        try mainContext.save()
+                                    }
+                                } catch {
+                                    Log.persistence.error("main-context clip timing sync error: \(error.localizedDescription)")
+                                }
+                            }
+                        } catch {
+                            await Log.persistence.error("updateClipStartEndTimes error: \(error.localizedDescription)")
+                        }
+                    }
+                }
+                
                 if reSequence {
                     let resequencer = CollectionResequencingService(context: context)
                     try resequencer.resequenceSourcesAndSourceGroups(for: source.mediaCollection)

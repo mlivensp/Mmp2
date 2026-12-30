@@ -19,12 +19,6 @@ struct GroupSection: View {
     let appRootManager: AppRootManager
     
     var body: some View {
-        let _ = print(
-               "GroupSection body:",
-               wrapper.sourceGroup.primitiveName,
-               "sources:",
-               wrapper.sources.map(\.source.primitiveName)
-           )
         DisclosureGroup(isExpanded: Binding(
             get: { wrapper.isExpanded },
             set: { wrapper.isExpanded = $0 }
@@ -45,7 +39,6 @@ struct GroupSection: View {
         } label: {
             Label(wrapper.sourceGroup.primitiveName,
                   systemImage: "rectangle.stack")
-//                  systemImage: "music.note.square.stack")
         }
     }
 }
