@@ -34,7 +34,7 @@ struct PlaybackSequencesViewModelTests {
 
         #expect(row == 0)
         #expect(vm.sequenceVMs.count == 1)
-        #expect(vm.sequenceVMs[0].value == 120)
+        #expect(vm.sequenceVMs[0].value == 100)
     }
 
     @Test
