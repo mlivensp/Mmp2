@@ -23,6 +23,15 @@ final class PlaybackSequencesViewModel {
             .map { PlaybackSequenceViewModel(sequence: $0, validateTimesToPlayEmptyIsLast: validateOnlyLastSequenceHasEmptyTimesToPlay) }
     }
     
+    func copy() -> PlaybackSequencesViewModel {
+        let copy = PlaybackSequencesViewModel(sequences: [])
+        copy.originalSequences = originalSequences
+        copy.sequenceVMs = sequenceVMs.map {
+            $0.copy(validateTimesToPlayEmptyIsLast: copy.validateOnlyLastSequenceHasEmptyTimesToPlay)
+        }
+        return copy
+    }
+
     static func draft() -> PlaybackSequencesViewModel {
         PlaybackSequencesViewModel(sequences: [])
     }
@@ -37,7 +46,7 @@ final class PlaybackSequencesViewModel {
             PlaybackSequenceViewModel(
                 sequence: PlaybackSequence(
                     playOrder: sequenceVMs.count + 1,
-                    value: 120,
+                    value: 100,
                     timesToPlay: nil
                 ),
                 validateTimesToPlayEmptyIsLast: validateOnlyLastSequenceHasEmptyTimesToPlay
@@ -111,7 +120,12 @@ final class PlaybackSequencesViewModel {
     }
     
     var isDirty: Bool {
-        sequenceVMs.map { $0.sequence } != originalSequences
+        sequenceVMs.count != originalSequences.count
+        || zip(sequenceVMs, originalSequences).contains { vm, original in
+            vm.sequence !== original
+            || vm.value != original.value
+            || vm.timesToPlay != original.timesToPlay
+        }
     }
 
     func validate() {

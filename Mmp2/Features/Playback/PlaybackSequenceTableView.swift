@@ -70,9 +70,9 @@ struct PlaybackSequenceTableView: NSViewRepresentable {
             return
         }
 
-        tableView.reloadData()
-
         context.coordinator.isProgrammaticallySelectingRow = true
+
+        context.coordinator.reloadIfNeeded(revision: tableRevision)
         
         if let selectedRow {
             tableView.selectRowIndexes(
@@ -96,10 +96,26 @@ extension PlaybackSequenceTableView {
         var selectedRow: Binding<Int?>
         var isProgrammaticallySelectingRow = false
         weak var tableView: NSTableView?
+        private var loadedRows: [UUID] = []
+        private var loadedRevision = 0
 
         init(vm: PlaybackSequencesViewModel, selectedRow: Binding<Int?>) {
             self.vm = vm
             self.selectedRow = selectedRow
+        }
+
+        /// Rebuilds the cells only when rows or their contents change externally,
+        /// so that an active text edit is not thrown away.
+        func reloadIfNeeded(revision: Int) {
+            let rows = vm.sequenceVMs.map(\.uniquer)
+
+            guard rows != loadedRows || revision != loadedRevision else {
+                return
+            }
+
+            loadedRows = rows
+            loadedRevision = revision
+            tableView?.reloadData()
         }
     }
 }
@@ -205,13 +221,15 @@ private extension PlaybackSequenceTableView.Coordinator {
             error: sequence.valueError
         )
 
-        field.onCommit = { [weak self] newValue in
+        field.onChange = { [weak self, weak field] newValue in
 
             sequence.valueString = newValue
 
-            self?.tableView?.reloadData(
-                forRowIndexes: IndexSet(integer: row),
-                columnIndexes: IndexSet(integer: 1)
+            guard let field else { return }
+
+            self?.configureValidationAppearance(
+                field,
+                error: sequence.valueError
             )
         }
 
@@ -237,13 +255,15 @@ private extension PlaybackSequenceTableView.Coordinator {
             error: sequence.timesToPlayError
         )
 
-        field.onCommit = { [weak self] newValue in
+        field.onChange = { [weak self, weak field] newValue in
 
             sequence.timesToPlayString = newValue
 
-            self?.tableView?.reloadData(
-                forRowIndexes: IndexSet(integer: row),
-                columnIndexes: IndexSet(integer: 2)
+            guard let field else { return }
+
+            self?.configureValidationAppearance(
+                field,
+                error: sequence.timesToPlayError
             )
         }
 

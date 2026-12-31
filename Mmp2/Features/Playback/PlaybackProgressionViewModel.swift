@@ -56,6 +56,25 @@ final class PlaybackProgressionViewModel {
         validate()
     }
 
+    func copy() -> PlaybackProgressionViewModel {
+        let copy = PlaybackProgressionViewModel(start: originalStart, increment: originalIncrement, max: originalMax, timesToPlayEach: originalTimesToPlayEach)
+        copy.start = start
+        copy.preciseStart = preciseStart
+        copy.increment = increment
+        copy.max = max
+        copy.preciseMax = preciseMax
+        copy.timesToPlayEach = timesToPlayEach
+        copy.storedStartString = storedStartString
+        copy.storedIncrementString = storedIncrementString
+        copy.storedMaxString = storedMaxString
+        copy.storedTimesToPlayEachString = storedTimesToPlayEachString
+        copy.startError = startError
+        copy.incrementError = incrementError
+        copy.maxError = maxError
+        copy.timesToPlayEachError = timesToPlayEachError
+        return copy
+    }
+
     func scaleRates(by factor: Double) {
         if case .success = validateStart(storedStartString) {
             preciseStart *= factor

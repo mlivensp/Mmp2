@@ -19,6 +19,7 @@ struct CollectionEditSourceListView: View {
     let vm: CollectionEditView.ViewModel
     let onAddSource: (Source) -> Void
     let onEditSource: (Source) -> Void
+    let onDeleteSource: (Source) -> Void
     let onPlaySource: (Source) -> Void
     let onEditSourceGroup: (SourceGroup) -> Void
     let onDeleteSourceGroup: (SourceGroup) -> Void
@@ -239,10 +240,13 @@ private extension CollectionEditSourceListView {
                     return
                 }
                 
-                if case .group(let sourceGroup) = row {
+                switch row {
+                case .group(let sourceGroup):
                     onDeleteSourceGroup(sourceGroup)
-                } else {
-                    self.selectedRow = vm.delete(row: row)
+                case .groupedSource(let source):
+                    onDeleteSource(source)
+                case .ungroupedSource(let source):
+                    onDeleteSource(source)
                 }
             } label: {
                 Image(systemName: "trash")

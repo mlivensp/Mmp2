@@ -9,11 +9,11 @@ import AppKit
 
 final class EditableTextField: NSTextField {
 
-    var onCommit: ((String) -> Void)?
+    var onChange: ((String) -> Void)?
 
-    override func textDidEndEditing(_ notification: Notification) {
-        super.textDidEndEditing(notification)
+    override func textDidChange(_ notification: Notification) {
+        super.textDidChange(notification)
 
-        onCommit?(stringValue)
+        onChange?(stringValue)
     }
 }

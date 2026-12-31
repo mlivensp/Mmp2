@@ -156,10 +156,9 @@ extension CollectionEditView {
             let isDirty = storedNameString != mediaCollection.primitiveName
             || (notes.isEmpty ? mediaCollection.notes != nil : notes != mediaCollection.notes)
             || storedSources.count != mediaCollection.sources.count
-            || storedSources.contains { source in
-                !mediaCollection.sources.contains(where: { $0.persistentModelID == source.persistentModelID })
-            }
-            Log.ui.notice("collectionEditViewModel.isDirty = \(isDirty)")
+//            || storedSources.contains { source in
+//                !mediaCollection.sources.contains(where: { $0.persistentModelID == source.persistentModelID })
+//            }
             return isDirty
         }
         
@@ -181,10 +180,10 @@ extension CollectionEditView {
                 modelContext.insert(mediaCollection)
             }
 
-            for source in mediaCollection.sources where
-                !storedSources.contains(where: { $0.persistentModelID == source.persistentModelID }) {
-                modelContext.delete(source)
-            }
+//            for source in mediaCollection.sources where
+//                !storedSources.contains(where: { $0.persistentModelID == source.persistentModelID }) {
+//                modelContext.delete(source)
+//            }
             for source in storedSources where
                 !mediaCollection.sources.contains(where: { $0.persistentModelID == source.persistentModelID }) {
                 mediaCollection.sources.append(source)
@@ -195,32 +194,33 @@ extension CollectionEditView {
             try resequencer.resequenceSourcesAndSourceGroups(for: mediaCollection)
         }
         
-        func delete(row: CollectionRow) -> CollectionRow? {
-            guard let index = topLevelRows.firstIndex(of: row) else { return nil }
-            switch row {
-            case .group(let sourceGroup):
-                removeSourceGroup(sourceGroup)
-            case .groupedSource(let source):
-                removeSource(source)
-            case .ungroupedSource(let source):
-                removeSource(source)
-            }
-            
-            if storedSources.isEmpty {
-                return nil
-            }
-            
-            let newIndex = min(index, topLevelRows.count - 1)
-            return topLevelRows[newIndex]
-        }
+//        func delete(row: CollectionRow) -> CollectionRow? {
+//            guard let index = topLevelRows.firstIndex(of: row) else { return nil }
+//            switch row {
+//            case .group(let sourceGroup):
+//                removeSourceGroup(sourceGroup)
+//            case .groupedSource(let source):
+//                removeSource(source)
+//            case .ungroupedSource(let source):
+//                removeSource(source)
+//            }
+//            
+//            if storedSources.isEmpty {
+//                return nil
+//            }
+//            
+//            let newIndex = min(index, topLevelRows.count - 1)
+//            return topLevelRows[newIndex]
+//        }
         
         private func removeSourceGroup(_ sourceGroup: SourceGroup) {
             return // this is a NOP for now
         }
         
-        private func removeSource(_ source: Source) {
+        func removeSource(_ source: Source) {
             if let index = storedSources.firstIndex(of: source) {
                 storedSources.remove(at: index)
+                modelContext.delete(source)
             }
         }
         

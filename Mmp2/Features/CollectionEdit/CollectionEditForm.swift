@@ -18,6 +18,9 @@ struct CollectionEditForm: View {
     @State private var vm: CollectionEditView.ViewModel
     @State private var navigationGuard = NavigationGuard()
     
+    @State private var selectedSource: Source?
+    @State private var isDeletingSource = false
+    
     @State private var isEditingSourceGroup = false
     @State private var isDeletingSourceGroup = false
     @State private var selectedSourceGroup: SourceGroup?
@@ -72,6 +75,9 @@ struct CollectionEditForm: View {
                 requestNavigation {
                     appRootManager.editSource(source, in: source.mediaCollection)
                 }
+            } onDeleteSource: { source in
+                selectedSource = source
+                isDeletingSource = true
             } onPlaySource: { source in
                 requestNavigation {
                     appRootManager.play(source: source)
@@ -144,6 +150,26 @@ struct CollectionEditForm: View {
                 SourceGroupEditView(sourceGroup: sourceGroup, sourceGroups: vm.mediaCollection.sourceGroups)
             }
         }
+        .alert(
+            "Delete Source",
+            isPresented: $isDeletingSource) {
+                Button("Delete", role: .destructive) {
+                    if let source = selectedSource {
+                        vm.removeSource(source)
+                        selectedSourceGroup = nil
+                    }
+                }
+                
+                Button("Cancel", role: .cancel) {
+                    selectedSource = nil
+                }
+            } message: {
+                if let source = selectedSource {
+                    Text(
+                        "Delete \(source.primitiveName)? This cannot be undone."
+                    )
+                }
+            }
         .alert(
             "Delete Group",
             isPresented: $isDeletingSourceGroup) {

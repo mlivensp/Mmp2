@@ -26,7 +26,7 @@ struct CollectionEditorSourceAdditionTests {
         try context.save()
 
         let vm = CollectionEditView.ViewModel(collection: collection, modelContext: context)
-        _ = vm.delete(row: .ungroupedSource(existing))
+        vm.removeSource(existing)
         vm.nameString = "Edited collection"
         let source = Source.makeDraft(name: "New source", sortOrder: 2, mediaCollection: collection)
         let revision = UUID()

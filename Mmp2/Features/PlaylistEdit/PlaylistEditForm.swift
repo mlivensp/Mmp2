@@ -74,12 +74,12 @@ struct PlaylistEditForm: View {
                     }
                     
                     ErrorFieldContainer(
-                        hasError: vm.timesToRepeatError != nil,
-                        errorMessage: vm.timesToRepeatError
+                        hasError: vm.timesToPlayError != nil,
+                        errorMessage: vm.timesToPlayError
                     ) {
                         HStack {
-                            Text("Times To Repeat")
-                            TextField("", text: $vm.timesToRepeatString)
+                            Text("Times To Play")
+                            TextField("", text: $vm.timesToPlayString)
                         }
                     }
                 }
@@ -277,6 +277,7 @@ private extension PlaylistEditForm {
             }
             
             Button {
+                selectedPlaylistItem?.beginEditing()
                 editingPlaylistItem = selectedPlaylistItem
             } label: {
                 Image(systemName: "pencil")
@@ -324,8 +325,7 @@ private extension PlaylistEditForm {
             }
             .padding(.top, 16)
             .disabled(
-                selectedPlaylistItem == nil
-                || selectedPlaylistItem?.id == vm.playlistItems.first?.id
+                selectedPlaylistItem.map { !vm.canMoveUp($0) } ?? true
             )
             
             Button {
@@ -339,8 +339,7 @@ private extension PlaylistEditForm {
                 Image(systemName: "arrow.down")
             }
             .disabled(
-                selectedPlaylistItem == nil
-                || selectedPlaylistItem?.id == vm.playlistItems.last?.id
+                selectedPlaylistItem.map { !vm.canMoveDown($0) } ?? true
             )
             
 

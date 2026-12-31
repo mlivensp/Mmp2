@@ -27,6 +27,8 @@ final class PlaylistItemViewModel: Identifiable {
     var storedSecondsToDelayString: String
     
     var secondsToDelayError: String?
+    
+    private var snapshot: Snapshot?
 
     init(playlistItem: PlaylistItem, context: ModelContext, isNew: Bool = false) throws {
         Log.playback.info("Creating PlaylistItemViewModel for \(playlistItem.id.logValue, privacy: .public)")
@@ -34,6 +36,7 @@ final class PlaylistItemViewModel: Identifiable {
         self.context = context
         self.sortOrder = playlistItem.playOrder
         self.isNew = isNew
+        self.secondsToDelay = playlistItem.secondsToDelayOverride
         
         if let secondsToDelay = playlistItem.secondsToDelayOverride {
             self.storedSecondsToDelayString = String(secondsToDelay)
@@ -135,6 +138,7 @@ final class PlaylistItemViewModel: Identifiable {
     
     var isDirty: Bool {
         secondsToDelay != playlistItem.secondsToDelayOverride
+        || useCustomPlayback != (playlistItem.playback != nil)
         || playbackVM.isDirty
     }
     
@@ -161,34 +165,27 @@ final class PlaylistItemViewModel: Identifiable {
         }
     }
     
-    func cancel() throws {
-        if let secondsToDelay = playlistItem.secondsToDelayOverride {
-            self.storedSecondsToDelayString = String(secondsToDelay)
-        } else {
-            self.storedSecondsToDelayString = ""
-        }
+    /// Call before presenting the editor, so that Cancel can undo only that session.
+    func beginEditing() {
+        snapshot = Snapshot(
+            secondsToDelayString: storedSecondsToDelayString,
+            useCustomPlayback: useCustomPlayback,
+            customPlaybackVM: customPlaybackVM.copy()
+        )
+    }
+    
+    func cancel() {
+        guard let snapshot else { return }
         
-        let itemPlayback: Playback
-        
-        if let source = playlistItem.source {
-            itemPlayback = source.playback
-        } else if let clip = playlistItem.clip {
-            itemPlayback = clip.playback
-        } else {
-            throw AppError.invalidState
-        }
-        
-        itemPlaybackVM = PlaybackEditViewModel(playback: itemPlayback, bpm: bpm, context: context)
-        
-        if let customPlayback = playlistItem.playback {
-            useCustomPlayback = true
-            self.customPlayback = customPlayback
-            customPlaybackVM = PlaybackEditViewModel(playback: customPlayback, bpm: bpm, context: context)
-        } else {
-            useCustomPlayback = false
-            let customPlayback = Playback.makeDraft()
-            self.customPlayback = customPlayback
-            customPlaybackVM = PlaybackEditViewModel(playback: customPlayback, bpm: bpm, context: context)
-        }
+        secondsToDelayString = snapshot.secondsToDelayString
+        useCustomPlayback = snapshot.useCustomPlayback
+        customPlaybackVM = snapshot.customPlaybackVM
+        self.snapshot = nil
+    }
+    
+    private struct Snapshot {
+        let secondsToDelayString: String
+        let useCustomPlayback: Bool
+        let customPlaybackVM: PlaybackEditViewModel
     }
 }

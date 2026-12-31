@@ -17,17 +17,17 @@ extension PlaylistEditView {
         
         private var defaultDelay: Int
         public var shuffle: Bool
-        private var timesToRepeat: Int?
+        private var timesToPlay: Int?
         public var playlistItems: [PlaylistItemViewModel]
         
         private var storedNameString: String
         private var storedDefaultDelayString: String
-        private var storedTimesToRepeatString: String
+        private var storedTimesToPlayString: String
         public var notes: String
         
         public var nameError: String?
         public var defaultDelayError: String?
-        public var timesToRepeatError: String?
+        public var timesToPlayError: String?
         
         init(playlist: Playlist, context: ModelContext) {
             self.playlist = playlist
@@ -37,12 +37,12 @@ extension PlaylistEditView {
             self.shuffle = playlist.shuffle
             self.defaultDelay = playlist.defaultSecondsToDelay
             self.storedDefaultDelayString = String(playlist.defaultSecondsToDelay)
-            self.timesToRepeat = playlist.timesToPlay
+            self.timesToPlay = playlist.timesToPlay
             
-            if let timesToRepeat = playlist.timesToPlay {
-                self.storedTimesToRepeatString = String(timesToRepeat)
+            if let timesToPlay = playlist.timesToPlay {
+                self.storedTimesToPlayString = String(timesToPlay)
             } else {
-                self.storedTimesToRepeatString = ""
+                self.storedTimesToPlayString = ""
             }
             
             self.notes = playlist.notes ?? ""
@@ -73,12 +73,12 @@ extension PlaylistEditView {
             }
         }
         
-        var timesToRepeatString : String {
-            get { return storedTimesToRepeatString }
+        var timesToPlayString : String {
+            get { return storedTimesToPlayString }
             set {
-                storedTimesToRepeatString = newValue
-                let result = validateTimesToRepeat(storedTimesToRepeatString)
-                applyTimesToRepeatValidationResult(result)
+                storedTimesToPlayString = newValue
+                let result = validateTimesToPlay(storedTimesToPlayString)
+                applyTimesToPlayResult(result)
             }
         }
         
@@ -134,22 +134,22 @@ extension PlaylistEditView {
             return .success(defaultDelay)
         }
         
-        private func validateTimesToRepeat(_ timesToRepeatValue: String) -> ValidationResult<Int?> {
-            guard !timesToRepeatValue.isEmpty else {
+        private func validateTimesToPlay(_ timesToPlayValue: String) -> ValidationResult<Int?> {
+            guard !timesToPlayValue.isEmpty else {
                 return .success(nil)
             }
             
-            guard let timesToRepeat = Int(timesToRepeatValue),
-                  timesToRepeat > 0 else {
+            guard let timesToPlay = Int(timesToPlayValue),
+                  timesToPlay > 0 else {
                 return .failure("The value must be empty or a number greater than 0.")
             }
-            return .success(timesToRepeat)
+            return .success(timesToPlay)
         }
         
         var isValid: Bool {
             nameError == nil
             && defaultDelayError == nil
-            && timesToRepeatError == nil
+            && timesToPlayError == nil
             && playlistItems.reduce(true) { isValid, playlistItemVM in
                 isValid && playlistItemVM.isValid
             }
@@ -158,11 +158,24 @@ extension PlaylistEditView {
         var isDirty: Bool {
             storedNameString != playlist.primitiveName
             || defaultDelay != playlist.defaultSecondsToDelay
-            || timesToRepeat != playlist.timesToPlay
+            || timesToPlay != playlist.timesToPlay
             || shuffle != playlist.shuffle
+            || notes != (playlist.notes ?? "")
+            || itemsAddedRemovedOrReordered
             || playlistItems.reduce(false) { result, playlistItemVM in
                 result || playlistItemVM.isDirty
             }
+        }
+        
+        private var itemsAddedRemovedOrReordered: Bool {
+            let editedIds = playlistItems
+                .sorted { $0.sortOrder < $1.sortOrder }
+                .map(\.id)
+            let savedIds = playlist.playlistItems
+                .sorted { $0.playOrder < $1.playOrder }
+                .map(\.persistentModelID)
+            
+            return editedIds != savedIds
         }
         
         func validate() -> Bool {
@@ -172,8 +185,8 @@ extension PlaylistEditView {
             let defaultDelayResult = validateDefaultDelay(storedDefaultDelayString)
             applyDefaultDelayValidationResult(defaultDelayResult)
 
-            let timesToRepeatResult = validateTimesToRepeat(storedTimesToRepeatString)
-            applyTimesToRepeatValidationResult(timesToRepeatResult)
+            let timesToPlayResult = validateTimesToPlay(storedTimesToPlayString)
+            applyTimesToPlayResult(timesToPlayResult)
             
             return isValid
         }
@@ -201,14 +214,14 @@ extension PlaylistEditView {
             }
         }
         
-        private func applyTimesToRepeatValidationResult(_ result: ValidationResult<Int?>) {
+        private func applyTimesToPlayResult(_ result: ValidationResult<Int?>) {
             switch result {
                 
             case .success(let value):
-                timesToRepeat = value
-                timesToRepeatError = nil
+                timesToPlay = value
+                timesToPlayError = nil
             case .failure(let message):
-                timesToRepeatError = message
+                timesToPlayError = message
             }
         }
         
@@ -255,7 +268,7 @@ extension PlaylistEditView {
             playlist.name_normalized = name.normalizedForSearch
             playlist.shuffle = shuffle
             playlist.defaultSecondsToDelay = defaultDelay
-            playlist.timesToPlay = timesToRepeat
+            playlist.timesToPlay = timesToPlay
             playlist.notes = notes.isEmpty ? nil : notes
             
             try updatePlaylistItems()
@@ -264,6 +277,15 @@ extension PlaylistEditView {
         }
         
         // MARK: move playlist items
+        
+        /// Based on the displayed order, which can differ from the array order.
+        func canMoveUp(_ item: PlaylistItemViewModel) -> Bool {
+            playlistItems.contains { $0.sortOrder < item.sortOrder }
+        }
+        
+        func canMoveDown(_ item: PlaylistItemViewModel) -> Bool {
+            playlistItems.contains { $0.sortOrder > item.sortOrder }
+        }
         
         func moveItemUp(_ item: PlaylistItemViewModel) {
             let sortedItems = playlistItems.sorted { $0.sortOrder < $1.sortOrder }

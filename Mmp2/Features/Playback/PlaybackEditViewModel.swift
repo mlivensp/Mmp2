@@ -30,6 +30,7 @@ final class PlaybackEditViewModel {
     var context: ModelContext
     var playback: Playback
     var mode: PlaybackMode
+    private var originalMode: PlaybackMode = .constant
     var constantVM: PlaybackConstantViewModel
     var progressionVM: PlaybackProgressionViewModel
     var sequencesVM: PlaybackSequencesViewModel
@@ -73,7 +74,21 @@ final class PlaybackEditViewModel {
             storedTimesToPlayString = ""
         }
         
+        originalMode = mode
         validate()
+    }
+    
+    func copy() -> PlaybackEditViewModel {
+        let copy = PlaybackEditViewModel(playback: playback, bpm: bpm, context: context)
+        copy.originalMode = originalMode
+        copy.mode = mode
+        copy.constantVM = constantVM.copy()
+        copy.progressionVM = progressionVM.copy()
+        copy.sequencesVM = sequencesVM.copy()
+        copy.timesToPlay = timesToPlay
+        copy.storedTimesToPlayString = storedTimesToPlayString
+        copy.timesToPlayError = timesToPlayError
+        return copy
     }
     
     var timesToPlayString: String {
@@ -134,6 +149,7 @@ final class PlaybackEditViewModel {
     
     var isDirty: Bool {
         timesToPlay != playback.timesToPlay
+        || mode != originalMode
         || {
             switch mode {
                 
@@ -166,6 +182,10 @@ final class PlaybackEditViewModel {
         case .progression:
             try progressionVM.apply(to: playback.playbackProgression!)
         case .sequence:
+            if playback.playbackSequences == nil {
+                playback.playbackSequences = []
+            }
+            
             let (sequencesToAdd, sequencesToDelete) = try sequencesVM.apply(to: playback.playbackSequences!, context: context)
             sequencesToAdd.forEach { playback.playbackSequences?.append($0) }
             sequencesToDelete.forEach { sequenceToDelete in

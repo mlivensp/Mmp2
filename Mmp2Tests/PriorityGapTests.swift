@@ -27,19 +27,19 @@ struct PlaylistValidationTests {
         let playlist = Playlist.makeDraft(name: "Playlist")
         let vm = PlaylistEditView.ViewModel(playlist: playlist, context: context)
 
-        vm.timesToRepeatString = "0"
-        #expect(vm.timesToRepeatError == "The value must be empty or a number greater than 0.")
+        vm.timesToPlayString = "0"
+        #expect(vm.timesToPlayError == "The value must be empty or a number greater than 0.")
         #expect(!vm.isValid)
 
-        vm.timesToRepeatString = "-2"
+        vm.timesToPlayString = "-2"
         #expect(!vm.isValid)
 
-        vm.timesToRepeatString = ""
-        #expect(vm.timesToRepeatError == nil)
+        vm.timesToPlayString = ""
+        #expect(vm.timesToPlayError == nil)
         #expect(vm.isValid)
 
-        vm.timesToRepeatString = "3"
-        #expect(vm.timesToRepeatError == nil)
+        vm.timesToPlayString = "3"
+        #expect(vm.timesToPlayError == nil)
         #expect(vm.isValid)
     }
 
@@ -61,51 +61,6 @@ struct PlaylistValidationTests {
 
         #expect(vm.secondsToDelayError == "The value must be a number 0 or greater.")
         #expect(!vm.isValid)
-    }
-}
-
-@MainActor
-@Suite("Collection reconciliation")
-struct CollectionReconciliationTests {
-    @Test("removing a source marks collection dirty and deletes it on save")
-    func removeSourcePersists() throws {
-        let context = try TestModelContext().context
-        let collection = MediaCollection.makeDraft(name: "Collection")
-        let source = Source.makeDraft(name: "Source", mediaCollection: collection)
-        collection.sources.append(source)
-        context.insert(collection)
-        context.insert(source)
-        try context.save()
-
-        let vm = CollectionEditView.ViewModel(collection: collection, modelContext: context)
-        _ = vm.delete(row: .ungroupedSource(source))
-
-        #expect(vm.isDirty)
-        try vm.save()
-
-        let remaining = try context.fetch(FetchDescriptor<Source>())
-        #expect(remaining.isEmpty)
-    }
-
-    @Test("discard restores collection name and source list")
-    func discardRestoresCollection() throws {
-        let context = try TestModelContext().context
-        let collection = MediaCollection.makeDraft(name: "Original")
-        let source = Source.makeDraft(name: "Source", mediaCollection: collection)
-        collection.sources.append(source)
-        context.insert(collection)
-        context.insert(source)
-        try context.save()
-
-        let vm = CollectionEditView.ViewModel(collection: collection, modelContext: context)
-        vm.nameString = "Changed"
-        _ = vm.delete(row: .ungroupedSource(source))
-
-        vm.discardChanges()
-
-        #expect(vm.nameString == "Original")
-        #expect(vm.sources == [source])
-        #expect(!vm.isDirty)
     }
 }
 

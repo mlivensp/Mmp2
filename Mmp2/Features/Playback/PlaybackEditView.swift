@@ -24,7 +24,7 @@ struct PlaybackEditView: View {
             errorMessage: vm.timesToPlayError
         ) {
             HStack {
-                Text("Times To Repeat")
+                Text("Times To Play")
                 TextField("", text: $vm.timesToPlayString, prompt: Text("∞"))
                     .frame(width: numericFieldWidth)
                     .multilineTextAlignment(.trailing)

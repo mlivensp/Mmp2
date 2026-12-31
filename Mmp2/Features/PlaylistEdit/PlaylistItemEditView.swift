@@ -5,13 +5,9 @@
 //  Created by Michael Livenspargar on 11/27/26.
 //
 
-import SwiftData
 import SwiftUI
-import os
 
 struct PlaylistItemEditView: View {
-    @Environment(AppRootManager.self) private var appRootManager
-    @Environment(\.modelContext) var modelContext
     @Environment(\.dismiss)
     private var dismiss
     
@@ -50,24 +46,17 @@ struct PlaylistItemEditView: View {
                 Spacer()
                 
                 Button("Cancel") {
-                    do {
-                        try vm.cancel()
-                    } catch {
-                        let message = "Error encountered: \(error.localizedDescription)"
-                        Log.filesystem.error("\(message)")
-                        appRootManager.errorMessage = message
-                    }
-                    
+                    vm.cancel()
                     dismiss()
                 }
                 
                 Button("Done") {
-//                    do {
-//                        try vm.apply(to: vm.playlistItem, context: modelContext)
-//                    } catch {
-//                        // TODO: notify user
-//                    }
-                    dismiss()
+                    // Changes stay in the view model until the playlist is saved.
+                    vm.validate()
+
+                    if vm.isValid {
+                        dismiss()
+                    }
                 }
                 .buttonStyle(.borderedProminent)
             }

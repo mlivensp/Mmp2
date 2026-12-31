@@ -31,17 +31,17 @@ struct PlaylistGroupSection: View {
         } label: {
             Label(wrapper.playlistGroup.primitiveName,
                   systemImage: "music.note.square.stack")
-        }
-        .contextMenu {
-            Button {
-                onEditPlaylistGroup(wrapper.playlistGroup)
-            } label: {
-                Label("Edit Group", systemImage: "pencil")
-            }
-            Button {
-                onDeletePlaylistGroup(wrapper.playlistGroup)
-            } label: {
-                Label("Delete Group", systemImage: "trash")
+            .contextMenu {
+                Button {
+                    onEditPlaylistGroup(wrapper.playlistGroup)
+                } label: {
+                    Label("Edit Group", systemImage: "pencil")
+                }
+                Button {
+                    onDeletePlaylistGroup(wrapper.playlistGroup)
+                } label: {
+                    Label("Delete Group", systemImage: "trash")
+                }
             }
         }
     }

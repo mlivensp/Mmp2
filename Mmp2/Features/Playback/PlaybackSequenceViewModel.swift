@@ -41,6 +41,18 @@ final class PlaybackSequenceViewModel {
         }
     }
 
+    func copy(validateTimesToPlayEmptyIsLast: @escaping (PlaybackSequenceViewModel) -> Bool) -> PlaybackSequenceViewModel {
+        let copy = PlaybackSequenceViewModel(sequence: sequence, validateTimesToPlayEmptyIsLast: validateTimesToPlayEmptyIsLast)
+        copy.value = value
+        copy.timesToPlay = timesToPlay
+        copy.preciseValue = preciseValue
+        copy.storedValueString = storedValueString
+        copy.storedTimesToPlayString = storedTimesToPlayString
+        copy.valueError = valueError
+        copy.timesToPlayError = timesToPlayError
+        return copy
+    }
+
     func scaleRate(by factor: Double) {
         guard case .success = validateValue(storedValueString) else { return }
         preciseValue *= factor

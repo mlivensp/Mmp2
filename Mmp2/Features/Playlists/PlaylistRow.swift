@@ -22,8 +22,6 @@ struct PlaylistRow: View {
             }
             Button {
                 onDelete(playlist)
-//                collectionToDelete = mediaCollection
-//                isDeletingCollection = true
             } label: {
                 Label("Delete Playlist", systemImage: "trash")
             }

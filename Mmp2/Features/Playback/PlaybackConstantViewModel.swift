@@ -27,6 +27,15 @@ final class PlaybackConstantViewModel {
         validate()
     }
     
+    func copy() -> PlaybackConstantViewModel {
+        let copy = PlaybackConstantViewModel(value: originalValue)
+        copy.value = value
+        copy.preciseValue = preciseValue
+        copy.storedValueString = storedValueString
+        copy.valueError = valueError
+        return copy
+    }
+
     static func draft() -> PlaybackConstantViewModel {
         PlaybackConstantViewModel(value: 100)
     }
